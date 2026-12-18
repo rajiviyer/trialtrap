@@ -4,9 +4,8 @@
 //        npm run eval -- --regrade   (re-score saved replies after editing expected.json; no API calls)
 //        add --notes eval/notes.md to append notes about the specific run to results.md
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { extract } from "../src/core/extract.js";
+import { extract, validate } from "../src/core/extract.js";
 import { MODELS } from "../src/core/providers.js";
-import { groundingErrors, groundingWarnings } from "../src/core/schema.js";
 
 const args = Object.fromEntries(
   process.argv.slice(2).join(" ").split("--").filter(Boolean).map((a) => { const [k, v] = a.trim().split(/\s+/); return [k, v ?? true]; }),
@@ -50,9 +49,11 @@ if (args.regrade !== undefined) {
     // The recorded attempt results (ok, jsonFirst, validFirst, firstErrors) are history and stay as they were.
     // Only the saved final reply is re-checked against today's checks and answer key; the result goes in
     // separate fields. First replies before a retry weren't saved, so they can't be re-checked.
+    // Same validate() as the extension: current schema, then grounding checks, then warnings.
     const page = tasks.find((t) => t.id === r.task).page;
-    r.currentErrors = groundingErrors(r.data, page);
-    r.warnings = groundingWarnings(r.data);
+    const v = validate(JSON.stringify(r.data), page);
+    r.currentErrors = v.errors;
+    r.warnings = v.warnings ?? [];
     r.misses = [...r.currentErrors.map((e) => "final reply fails current checks: " + e), ...grade(r.data, expected[r.task])];
     r.success = r.ok && r.misses.length === 0;
   }
@@ -67,11 +68,20 @@ for (const model of args.regrade !== undefined ? [] : models) {
     for (const t of tasks) {
       process.stdout.write(`${model} run ${run} ${t.id} ... `);
       let r;
+      // Keep the attempt history from events, so an API error during the retry still shows that a retry ran.
+      const seen = { attempts: 0, invalid: [] };
+      const onEvent = (e) => {
+        if (e.type === "attempt") seen.attempts = e.n;
+        if (e.type === "invalid") seen.invalid.push(e.errors);
+      };
       try {
-        r = await extract({ model, apiKey, pageText: t.page, url: `https://example.test/${t.id}` });
+        r = await extract({ model, apiKey, pageText: t.page, url: `https://example.test/${t.id}`, onEvent });
       } catch (e) {
-        console.log(`ERROR ${e.message}`);
-        rows.push({ model, run, task: t.id, error: e.message, ok: false, success: false, attempts: [] });
+        console.log(`ERROR ${e.message}${seen.attempts > 1 ? " (during the retry)" : ""}`);
+        rows.push({
+          model, run, task: t.id, error: `API error on attempt ${seen.attempts}: ${e.message}`, ok: false, success: false,
+          retried: seen.attempts > 1, validFirst: false, firstErrors: seen.invalid[0] ?? [], misses: [],
+        });
         continue;
       }
       const misses = r.ok ? grade(r.data, expected[t.id]) : ["no valid reply"];
