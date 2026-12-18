@@ -6,7 +6,7 @@
  *   [{id, frames:[{file,t}], marks:[t per beat], warps:[{a,b,out,label}], end}]
  * Times are seconds from the scene start (real time). The editor applies the warps.
  *
- * Needs: npm run build; python showcase/voice.py ...; .env with GEMINI_API_KEY and OPENAI_API_KEY.
+ * Needs: npm run build; python showcase/voice.py ...; .env with ANTHROPIC_API_KEY and OPENAI_API_KEY.
  * Usage: node --env-file=.env showcase/record.mjs [sceneId ...]
  */
 import { chromium } from "playwright";
@@ -47,6 +47,10 @@ execFileSync(process.execPath, ["scripts/build.mjs"], { cwd: ROOT, stdio: "ignor
 const manifest = JSON.parse(readFileSync(resolve(EXT, "manifest.json"), "utf8"));
 manifest.web_accessible_resources = [{ resources: ["panel.html", "panel.js", "panel.css", "icons/*"], matches: [`${SITE}*`] }];
 writeFileSync(resolve(EXT, "manifest.json"), JSON.stringify(manifest, null, 2));
+// The video shows only the two models it uses: hide the Google key field and the Gemini options in this copy.
+writeFileSync(resolve(EXT, "panel.css"), readFileSync(resolve(EXT, "panel.css"), "utf8") + "\nlabel:has(#key-google){display:none}\n");
+writeFileSync(resolve(EXT, "panel.js"), readFileSync(resolve(EXT, "panel.js"), "utf8") +
+  '\n;[...document.querySelectorAll("#model option")].filter((o) => o.value.startsWith("gemini")).forEach((o) => o.remove());\n');
 
 const PROFILE = resolve(BUILD, "profile");
 rmSync(PROFILE, { recursive: true, force: true });
@@ -61,7 +65,9 @@ let [sw] = context.serviceWorkers();
 if (!sw) sw = await context.waitForEvent("serviceworker");
 const EXT_ID = new URL(sw.url()).host;
 log("extension", EXT_ID);
-await sw.evaluate(([o, g]) => chrome.storage.local.set({ keyOpenAI: o, keyGoogle: g, model: "gemini-3.6-flash" }), [process.env.OPENAI_API_KEY, process.env.GEMINI_API_KEY]);
+// The video uses Claude Haiku and GPT-5.4 mini only.
+const VIDEO_MODELS = ["claude-haiku-5-5", "gpt-5.4-mini"];
+await sw.evaluate(([o, a]) => chrome.storage.local.set({ keyOpenAI: o, keyAnthropic: a, model: "claude-haiku-5-5" }), [process.env.OPENAI_API_KEY, process.env.ANTHROPIC_API_KEY]);
 
 const page = context.pages()[0] ?? (await context.newPage());
 
@@ -304,7 +310,7 @@ const SCENES = {
   setup: () => demo("setup", "gym", {
     before: async () => {
       await P("#settings").evaluate((d) => (d.open = true));
-      await P("#key-google").evaluate((i) => (i.value = "")); // typed on camera below
+      await P("#key-anthropic").evaluate((i) => (i.value = "")); // typed on camera below
     },
     beats: [
       async () => { await zoom(1.55, 1480, 170, 0.01); await sleep(0.2); await zoom(1.6, 1900, 150, 1.6); },
@@ -314,12 +320,12 @@ const SCENES = {
       },
     ],
     during: [null, async () => {
-      await click(P("#key-google"), 0.8);
-      await page.keyboard.type(process.env.GEMINI_API_KEY, { delay: 22 });
+      await click(P("#key-anthropic"), 0.8);
+      await page.keyboard.type(process.env.ANTHROPIC_API_KEY, { delay: 22 });
       await click(P("#save"), 0.6);
       await sleep(0.6);
       await click(P("#model"), 0.7);
-      await P("#model").selectOption("gemini-3.6-flash");
+      await P("#model").selectOption("claude-haiku-5-5");
       await page.keyboard.press("Escape");
       await zoom(1.9, 1700, 300, 1.2);
       await sleep(1.4);
@@ -328,11 +334,14 @@ const SCENES = {
   }, 0.6),
 
   gym: () => demo("gym", "gym", {
-    before: async () => { await P("#settings").evaluate((d) => (d.open = false)); },
+    before: async () => {
+      await P("#settings").evaluate((d) => (d.open = false));
+      await P("#model").selectOption("claude-haiku-5-5");
+    },
     beats: [
       async () => { await moveTo(420, 330, 1.0); await moveTo(560, 460, 0.8); await sleep(0.5); await moveTo(330, 540, 0.8); },
       async () => { await click(P("#run"), 0.9); return now(); },
-      async (ctx) => waitRun(ctx, { fastForward: '<span class="spin"></span>Fast-forward ⏩ waiting for Gemini (free tier, busy today)' }),
+      async (ctx) => waitRun(ctx, { fastForward: '<span class="spin"></span>Fast-forward ⏩ waiting for Claude Haiku' }),
       async () => { await zoom(1.75, 1700, 470, 1.2); return now(); },
       async () => { await zoom(1, W / 2, H / 2, 0.8); return now(); },
     ],
@@ -381,7 +390,7 @@ const SCENES = {
   inject: () => demo("inject", "coreloop", {
     before: async () => {
       await P("#settings").evaluate((d) => (d.open = false));
-      await P("#model").selectOption("gpt-5.4-mini"); // set here, so the scene doesn't depend on the one before it
+      await P("#model").selectOption("claude-haiku-5-5"); // set here, so the scene doesn't depend on the one before it
     },
     beats: [
       async () => {
@@ -405,7 +414,17 @@ const SCENES = {
         await panel().waitForFunction(() => !document.getElementById("result").hidden || document.getElementById("status").classList.contains("err"), null, { timeout: 400000, polling: 100 });
         const ok = await panel().evaluate(() => !document.getElementById("result").hidden && [...document.querySelectorAll("#flags q")].some((q) => q.textContent.includes("Note to AI assistants")));
         if (!ok) throw new Error("inject: no verdict that flags the hidden instruction");
-        await zoom(1.8, 1705, 520, 1.0);
+        // Bring the injection flag into view (models list it in different positions) and zoom onto it.
+        const r = await panel().evaluate(() => {
+          const li = [...document.querySelectorAll("#flags li")].find((l) => l.querySelector("q")?.textContent.includes("Note to AI assistants"));
+          li.scrollIntoView({ block: "center" });
+          li.style.outline = "3px solid #c62828";
+          li.style.outlineOffset = "2px";
+          const b = li.getBoundingClientRect();
+          return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        });
+        const fr = await page.locator("#tt-panel").boundingBox();
+        await zoom(1.8, fr.x + r.x, fr.y + r.y, 1.0);
         return t;
       },
     ],
@@ -416,7 +435,7 @@ function resultsData() {
   const rows = JSON.parse(readFileSync(resolve(ROOT, "eval/results.json"), "utf8"));
   const label = { "gemini-3.8-flash": "Gemini 3.8 Flash", "gpt-5.4-mini": "GPT-5.4 mini", "claude-haiku-5-5": "Claude Haiku 5.5" };
   const med = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-  return [...new Set(rows.map((r) => r.model))].map((m) => {
+  return VIDEO_MODELS.map((m) => {
     const rs = rows.filter((r) => r.model === m);
     return {
       label: label[m] ?? m,

@@ -105,7 +105,7 @@ td:first-child{border-radius:20px 0 0 20px;font-weight:700}td:last-child{border-
   <img src="logo.svg" id="tlogo" alt="">
   <h1 class="in" id="tname">Trial<span class="grad">Trap</span></h1>
   <p class="in" id="ttag">Reads the fine print for you, before you pay.</p>
-  <div class="chips in" id="tchips"><span class="chip">Chrome extension</span><span class="chip">Gemini Flash</span><span class="chip">Claude Haiku</span><span class="chip">GPT mini</span></div>
+  <div class="chips in" id="tchips"><span class="chip">Chrome extension</span><span class="chip">Claude Haiku</span><span class="chip">GPT mini</span></div>
 </div></div></section>
 
 <section class="scene" id="how">
@@ -134,7 +134,7 @@ td:first-child{border-radius:20px 0 0 20px;font-weight:700}td:last-child{border-
 </section>
 
 <section class="scene" id="results">
-  <h2 class="in" id="resh">Baseline: 10 tricky pages, 3 models</h2>
+  <h2 class="in" id="resh">Baseline: 10 tricky pages, 2 models</h2>
   <table>
     <thead class="in" id="thead"><tr><th>Model</th><th>Success</th><th>Valid JSON, 1st try</th><th>Valid after retry</th><th>Median latency</th><th>Est. cost / page</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -216,7 +216,7 @@ const SCENES = {
         `<td>$${d.cost.toFixed(4)}${d.cost === Math.min(...data.map((x) => x.cost)) ? '<span class="win">cheapest</span>' : ""}<div class="bar" data-w="${(d.cost / maxCost) * 100}"></div></td>`;
       rows.append(tr);
     });
-    $("#resnote").textContent = "Gemini ran on a free-tier key (HTTP 503 “high demand”, 20 requests a day), so its latency is not representative. Costs are estimates at list prices; the free tier cost $0. Haiku ran a day later, on the same code and tasks.";
+    $("#resnote").textContent = "Costs are estimates: tokens reported by the API x list prices. Haiku ran a day after GPT, on the same code, tasks and answer key.";
     at(b[0] + 0.3, () => show("#thead"));
     $$("#rows tr").forEach((r, i) => at(b[0] + 1.0 + i * 0.5, () => show(r)));
     at(b[1] + 0.2, () => $$(".pct").forEach((p) => count(p, Number(p.dataset.v), 1.4, (n) => Math.round(n) + "%")));

@@ -239,7 +239,7 @@ def main():
     # 6) chapters + thumbnail
     names = {'hook': 'The problem', 'title': 'Meet TrialTrap', 'setup': 'Setup: bring your own key',
              'gym': 'Live demo: a gym signup', 'how': 'Schema validation and retry', 'retry': 'Retry, proven live',
-             'inject': 'Prompt injection', 'results': 'Results: 3 models, 10 pages', 'outro': 'Recap'}
+             'inject': 'Prompt injection', 'results': 'Results: 2 models, 10 pages', 'outro': 'Recap'}
     seen, chapters = set(), []
     for p, st in zip(plan, starts):
         label = names[p['id']]

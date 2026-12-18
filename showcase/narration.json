@@ -31,7 +31,7 @@
     "It's a regular Chrome extension, loaded unpacked."
    ],
    [
-    "It lives in Chrome's side panel. You bring your own key, for Gemini Flash, Claude Haiku, or GPT mini. It is stored in your browser, and sent only to the provider you pick."
+    "It lives in Chrome's side panel. You bring your own key, for Claude Haiku or GPT mini. It is stored in your browser, and sent only to the provider you pick."
    ]
   ]
  },
@@ -43,7 +43,7 @@
     "Here's a gym. Zero enrollment, thirty dollars a month, cancel anytime. Sounds like a deal."
    ],
    [
-    "One click, and the page goes to Gemini Flash."
+    "One click, and the page goes to Claude Haiku."
    ],
    [
     "The reply streams in live, as raw JSON."
@@ -106,13 +106,13 @@
   "type": "card",
   "beats": [
    [
-    "To measure it, I built a baseline of ten tricky pages, and ran it on three models: Claude Haiku, Gemini 3.8 Flash, and GPT-5.4 mini."
+    "To measure it, I built a baseline of ten tricky pages, and ran it on two models: Claude Haiku, and GPT-5.4 mini."
    ],
    [
-    "Every final reply passed validation. Once, Haiku sent broken JSON, and the retry fixed it, live. Gemini and GPT got every graded fact right."
+    "Every final reply passed validation. Once, Haiku sent broken JSON, and the retry fixed it, live. GPT got every graded fact right, and Haiku missed just one."
    ],
    [
-    "Haiku was the cheapest, and nearly as fast as GPT, at about four seconds. Gemini, on a free-tier key, was much slower."
+    "GPT was the fastest, at about three seconds. Haiku was nearly as fast, and cost about a quarter as much."
    ]
   ]
  },
