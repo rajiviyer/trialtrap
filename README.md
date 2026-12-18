@@ -1,5 +1,7 @@
 # TrialTrap
 
+**Demo video:** https://youtu.be/e3wCLuY52zI
+
 A Chrome extension that reads the fine print **before you pay**. Open any signup, checkout or pricing page, click the icon, and in a few seconds you see:
 
 - what you'll really pay in the first year
