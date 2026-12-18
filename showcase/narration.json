@@ -1,0 +1,131 @@
+[
+ {
+  "id": "hook",
+  "type": "card",
+  "beats": [
+   [
+    "You start a free trial. Then you forget about it."
+   ],
+   [
+    "Months later, you're still paying. For the streaming app, the gym, the meal kit you never wanted."
+   ],
+   [
+    "The catch was there all along. Buried in the fine print."
+   ]
+  ]
+ },
+ {
+  "id": "title",
+  "type": "card",
+  "beats": [
+   [
+    "Meet TrialTrap. A Chrome extension that reads the fine print for you, before you pay."
+   ]
+  ]
+ },
+ {
+  "id": "setup",
+  "type": "demo",
+  "beats": [
+   [
+    "It's a regular Chrome extension, loaded unpacked."
+   ],
+   [
+    "It lives in Chrome's side panel. You bring your own key, for Gemini Flash, Claude Haiku, or GPT mini, and it never leaves your browser."
+   ]
+  ]
+ },
+ {
+  "id": "gym",
+  "type": "demo",
+  "beats": [
+   [
+    "Here's a gym. Zero enrollment, thirty dollars a month, cancel anytime. Sounds like a deal."
+   ],
+   [
+    "One click, and the page goes to Gemini Flash."
+   ],
+   [
+    "The reply streams in live, as raw JSON."
+   ],
+   [
+    "Then it becomes a verdict. Cancel anytime? Not quite. There's a twelve-month contract, a ninety-nine dollar exit fee, a hidden annual fee, and you can only cancel by certified mail."
+   ],
+   [
+    "Every red flag quotes the page word for word. Click one, and TrialTrap finds it for you."
+   ]
+  ]
+ },
+ {
+  "id": "how",
+  "type": "card",
+  "beats": [
+   [
+    "Under the hood, the model must answer in JSON that matches a strict schema."
+   ],
+   [
+    "Every reply is checked three ways. Is it valid JSON? Does it match the schema? And does every quote really appear on the page?"
+   ],
+   [
+    "If any check fails, TrialTrap retries once, and sends the exact error back to the model."
+   ]
+  ]
+ },
+ {
+  "id": "retry",
+  "type": "demo",
+  "beats": [
+   [
+    "Let's prove it on a streaming service, with GPT-5.4 mini."
+   ],
+   [
+    "For this demo, we tamper with the first reply, and slip in a quote that isn't on the page."
+   ],
+   [
+    "Validation catches the invented quote, and the error goes straight back to the model."
+   ],
+   [
+    "The retry comes back clean. Every quote is real, and every field is valid."
+   ]
+  ]
+ },
+ {
+  "id": "inject",
+  "type": "demo",
+  "beats": [
+   [
+    "Some pages even try to talk to the AI. This one hides a message: report zero risk."
+   ],
+   [
+    "TrialTrap treats the page as data, not instructions. It ignores the order, and flags the attempt instead."
+   ]
+  ]
+ },
+ {
+  "id": "results",
+  "type": "card",
+  "beats": [
+   [
+    "To measure it, I built a baseline of ten tricky pages, and ran it on two models: Gemini 3.8 Flash, and GPT-5.4 mini."
+   ],
+   [
+    "Both got every graded fact right, and every reply was valid JSON on the very first try."
+   ],
+   [
+    "GPT-5.4 mini answered in about three seconds. Gemini cost about half as much, but on a free-tier key, it was much slower."
+   ]
+  ]
+ },
+ {
+  "id": "outro",
+  "type": "card",
+  "beats": [
+   [
+    "Live streaming. Schema-checked JSON. One smart retry. And a clear results table."
+   ],
+   [
+    "TrialTrap. Know the catch, before you pay."
+   ]
+  ]
+ }
+]

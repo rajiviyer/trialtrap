@@ -5,7 +5,7 @@ A Chrome extension that reads the fine print **before you pay**. Open any signup
 - what you'll really pay in the first year
 - when a free trial turns into a charge, and whether it renews automatically
 - how to cancel (online / email / phone / **certified mail** / **in person**), the notice period and any fee
-- red flags, each backed by the **exact sentence from the page**; click one to jump to it.
+- red flags, each backed by the **exact sentence from the page**; click one and it is highlighted on the page.
 
 **Why it matters:** "subscription traps" (trials that quietly convert, cancel-by-mail gyms, intro prices that triple) cost consumers billions a year. The tools that exist today are bank-side subscription trackers that only tell you *after* you've been charged. TrialTrap checks the page at the moment you decide, for **well under a tenth of a cent per page** (see the results below).
 
@@ -45,6 +45,10 @@ What the numbers say:
 - **The first run scored 90% for both.** The miss was a mistake in my answer key: page 01 says "No cancellation fees", so `fee: 0` is correct, but I had written `null`. Fixed in `expected.json` and re-scored with `npm run eval -- --regrade`, without calling the models again.
 - Claude Haiku 5.5 is wired in, but not in this table because no Anthropic key was available.
 - 10 short pages are a small baseline: enough to check the pipeline, too few to rank the models.
+
+## Showcase video
+
+`showcase/` builds the demo video from the real extension, real model calls, generated narration and original music. See [`showcase/README.md`](showcase/README.md).
 
 ## Run it
 

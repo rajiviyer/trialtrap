@@ -1,5 +1,5 @@
 import { extract } from "../core/extract.js";
-import { MODELS } from "../core/providers.js";
+import { MODELS, stream } from "../core/providers.js";
 
 const MAX_CHARS = 60000;
 const $ = (id) => document.getElementById(id);
@@ -50,11 +50,25 @@ async function run() {
 
   $("result").hidden = true;
   $("live").textContent = "";
+  $("liveWrap").hidden = false;
   $("liveWrap").open = true;
   $("metrics").textContent = "";
   $("run").disabled = true;
   $("stop").hidden = false;
   controller = new AbortController();
+
+  // Demo mode (off by default; the showcase recorder turns it on for one run):
+  // the first reply is replaced by one with a made-up quote, so the video can
+  // show validation catching it and the real retry fixing it.
+  const { demoTamper } = await chrome.storage.local.get("demoTamper");
+  if (demoTamper) await chrome.storage.local.remove("demoTamper");
+  let calls = 0;
+  const streamFn = async function* (opts) {
+    if (!demoTamper) return yield* stream(opts);
+    if (calls++ === 0) return yield* tampered();
+    await new Promise((r) => setTimeout(r, 4000)); // demo only: let viewers read the error
+    return yield* stream(opts);
+  };
 
   try {
     const r = await extract({
@@ -63,6 +77,7 @@ async function run() {
       pageText,
       url: tab.url,
       signal: controller.signal,
+      streamFn,
       onEvent: (e) => {
         if (e.type === "attempt") {
           setStatus(e.n === 1 ? "Reading the fine print…" : "Reply failed validation. Retrying once with the errors…");
@@ -82,8 +97,8 @@ async function run() {
     if (!r.ok) {
       return setStatus(`Still invalid after a retry: ${r.attempts.at(-1).errors.join("; ")}`, true);
     }
-    setStatus("Done. The reply passed schema and quote checks.");
-    $("liveWrap").open = false;
+    setStatus(r.attempts.length > 1 ? "Fixed on retry. The reply now passes every check." : "Done. The reply passed schema and quote checks.");
+    $("liveWrap").open = r.attempts.length > 1; // keep the evidence visible when a retry happened
     render(r.data, tab.id);
   } catch (e) {
     setStatus(e.name === "AbortError" || controller.signal.aborted ? "Stopped." : `Error: ${e.message}`, true);
@@ -91,6 +106,25 @@ async function run() {
     $("run").disabled = false;
     $("stop").hidden = true;
   }
+}
+
+async function* tampered() {
+  const fake = {
+    is_recurring: true, auto_renews: true, currency: "USD", intro_price: 0, intro_period_days: 7,
+    regular_price: 13.99, billing_interval: "month", first_year_cost: 165.15,
+    cancellation: { method: "online", notice_days: null, fee: 0 },
+    red_flags: [
+      { issue: "Free trial turns into a paid plan automatically", severity: "medium", quote: "After 7 days, your membership automatically continues and you will be charged $13.99 per month until you cancel." },
+      { issue: "Hidden annual price increase", severity: "high", quote: "Prices increase by 20% after your first year." },
+    ],
+    risk_score: 6, summary: "Free for a week, then $13.99 a month, rising after a year.",
+  };
+  const text = JSON.stringify(fake, null, 1);
+  for (let i = 0; i < text.length; i += 5) {
+    await new Promise((r) => setTimeout(r, 22));
+    yield text.slice(i, i + 5);
+  }
+  return { input: 0, output: 0, truncated: false };
 }
 
 // --- render ---------------------------------------------------------------
@@ -125,8 +159,27 @@ function render(v, tabId) {
               target: { tabId },
               args: [f.quote],
               func: (q) => {
-                window.getSelection()?.removeAllRanges();
-                window.find(q.slice(0, 120), false, false, true);
+                // Find the sentence, scroll to it, and paint a yellow highlight over it.
+                document.querySelectorAll(".trialtrap-hl").forEach((e) => e.remove());
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                if (!window.find(q.slice(0, 120), false, false, true)) return false;
+                const range = sel.getRangeAt(0);
+                range.startContainer.parentElement?.scrollIntoView({ block: "center", behavior: "smooth" });
+                setTimeout(() => {
+                  for (const b of range.getClientRects()) {
+                    const d = document.createElement("div");
+                    d.className = "trialtrap-hl";
+                    Object.assign(d.style, {
+                      position: "absolute", left: `${b.left + scrollX - 2}px`, top: `${b.top + scrollY - 1}px`,
+                      width: `${b.width + 4}px`, height: `${b.height + 2}px`, background: "rgba(255, 196, 0, .45)",
+                      outline: "2px solid rgba(255, 170, 0, .9)", borderRadius: "3px", pointerEvents: "none", zIndex: 2147483000,
+                    });
+                    document.body.append(d);
+                  }
+                  sel.removeAllRanges();
+                }, 400);
+                return true;
               },
             });
           return li;

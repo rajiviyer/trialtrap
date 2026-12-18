@@ -1,7 +1,8 @@
 :root { --ok: #1a7f37; --warn: #b26b00; --bad: #c62828; --muted: #667; --line: #e3e3e8; }
 * { box-sizing: border-box; }
 body { font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 14px; color: #1d1d22; }
-h1 { font-size: 20px; margin: 0; }
+h1 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; }
+h1 .logo { width: 26px; height: 26px; }
 h2 { font-size: 14px; margin: 16px 0 6px; }
 .sub, .hint, .metrics, .status { color: var(--muted); font-size: 12px; }
 .sub { margin: 2px 0 12px; }

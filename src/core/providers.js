@@ -12,6 +12,7 @@ import OpenAI from "openai";
 export const MODELS = {
   "claude-haiku-5-5": { provider: "anthropic", label: "Claude Haiku 5.5", inPerM: 0.1, outPerM: 0.5 },
   "gemini-3.8-flash": { provider: "google", label: "Gemini 3.8 Flash", inPerM: 0.75, outPerM: 3.75 },
+  "gemini-3.6-flash": { provider: "google", label: "Gemini 3.6 Flash", inPerM: 0.75, outPerM: 3.75 },
   "gpt-5.4-mini": { provider: "openai", label: "GPT-5.4 mini", inPerM: 0.75, outPerM: 4.5 },
 };
 

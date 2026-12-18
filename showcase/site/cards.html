@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>TrialTrap cards</title>
+<style>
+:root{--a:#6d5dfc;--b:#ff3d7f;--y:#ffd166;--g:#3ddc97;--r:#ff5470;--ink:#f4f3ff;--dim:#9a98b8;--bg:#0a0b16}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.b1{width:900px;height:900px;background:var(--a);left:-250px;top:-300px}
+.b2{width:800px;height:800px;background:var(--b);right:-250px;bottom:-320px;animation-delay:-6s;opacity:.42}
+.b3{width:500px;height:500px;background:#1fb6ff;left:45%;top:55%;animation-delay:-11s;opacity:.18}
+@keyframes drift{to{transform:translate(120px,60px) scale(1.12)}}
+.grain{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:4px 4px}
+.scene{position:absolute;inset:0;display:none}
+.scene.on{display:block}
+.in{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.in.show{opacity:1;transform:none}
+.out{transition:opacity .5s,transform .5s}.out.gone{opacity:0;transform:translateY(-20px)}
+.grad{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}
+.glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:28px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+
+/* hook */
+#hook .big{position:absolute;left:140px;top:300px;width:900px;font-size:92px;font-weight:700;line-height:1.05;letter-spacing:-3px}
+#hook .big span{display:inline-block}
+#hook .stmt{position:absolute;right:140px;top:220px;width:620px;padding:34px 38px}
+.stmt h3{font-size:22px;color:var(--dim);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:18px;display:flex;justify-content:space-between}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:28px;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.row .tag{font-size:15px;color:var(--y);border:1px solid rgba(255,209,102,.5);padding:2px 10px;border-radius:999px;margin-left:12px}
+.row b{font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;margin-top:22px;font-size:30px;font-weight:700}
+.total b{font-size:52px;color:var(--r);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#fine{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#fine .t{font-size:96px;font-weight:700;letter-spacing:-3px;line-height:1.1}
+#fine .tiny{display:inline-block;font-size:30px;font-weight:400;letter-spacing:0;color:var(--dim);transition:all 1.4s cubic-bezier(.2,.7,.2,1);vertical-align:middle}
+#fine .tiny.grow{font-size:120px;font-weight:800;letter-spacing:-4px;color:var(--y)}
+
+/* title */
+#title .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#title img{width:190px;height:190px;filter:drop-shadow(0 30px 60px rgba(109,93,252,.6));transform:scale(.2) rotate(-25deg);opacity:0;transition:transform 1s cubic-bezier(.3,1.6,.4,1),opacity .4s}
+#title img.show{transform:none;opacity:1}
+#title h1{font-size:150px;font-weight:800;letter-spacing:-6px;margin-top:20px}
+#title p{font-size:38px;color:var(--dim);margin-top:4px}
+.chips{display:flex;gap:14px;justify-content:center;margin-top:38px}
+.chip{font-size:22px;padding:9px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05)}
+
+/* how */
+#how h2,#results h2{position:absolute;left:140px;top:110px;font-size:64px;font-weight:700;letter-spacing:-2px}
+.flow{position:absolute;left:140px;right:140px;top:330px;height:520px}
+.node{position:absolute;width:300px;padding:28px;text-align:center}
+.node .k{font-size:18px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+.node .v{font-size:32px;font-weight:700;margin-top:6px}
+.node{width:290px}.n1{left:0;top:150px}.n2{left:370px;top:150px}.n4{right:0;top:150px}
+.code{position:absolute;left:0;top:330px;width:500px;font:17px/1.55 "Cascadia Code",Consolas,monospace;color:#cbd3ff;padding:22px 26px;white-space:pre}
+.code .key{color:#ff9ec4}.code .str{color:var(--y)}
+.checks{position:absolute;left:750px;top:20px;width:520px;z-index:2;display:grid;gap:18px}
+.check{background:rgba(22,20,40,.92)!important;display:flex;align-items:center;gap:20px;padding:22px 26px;font-size:30px;font-weight:600}
+.dot{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:800;background:rgba(255,255,255,.08);color:transparent;transition:all .4s;flex:none}
+.check.ok .dot{background:var(--g);color:#06251a;box-shadow:0 0 40px rgba(61,220,151,.6)}
+.check.bad .dot{background:var(--r);color:#fff;box-shadow:0 0 40px rgba(255,84,112,.7)}
+.check.bad{border-color:rgba(255,84,112,.6)}
+.arrow{position:absolute;height:4px;background:linear-gradient(90deg,var(--a),var(--b));top:236px;transform-origin:left;transform:scaleX(0);transition:transform .6s}
+.arrow.show{transform:scaleX(1)}
+.a1{left:290px;width:80px}.a2{left:660px;width:90px}.a3{left:1270px;width:80px}
+.loop{position:absolute;left:600px;top:280px;width:410px;height:130px;z-index:1;border:4px dashed var(--r);border-top:0;border-radius:0 0 40px 40px;opacity:0;transition:opacity .5s}
+.loop.show{opacity:1}
+.loopl{position:absolute;left:560px;top:428px;width:500px;text-align:center;font-size:26px;color:var(--r);font-weight:700;opacity:0;transition:opacity .5s}
+.loopl.show{opacity:1}
+.tok{position:absolute;top:226px;width:24px;height:24px;border-radius:6px;background:var(--y);opacity:0}
+
+/* results */
+table{position:absolute;left:140px;width:1640px;top:280px;border-collapse:separate;border-spacing:0 16px;font-size:30px}
+th{font-size:19px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);text-align:left;padding:0 24px;font-weight:600}
+td{padding:26px 24px;background:rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
+td:first-child{border-radius:20px 0 0 20px;font-weight:700}td:last-child{border-radius:0 20px 20px 0}
+.pct{font-weight:800;font-size:40px;color:var(--g)}
+.bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--b));width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1);margin-top:10px}
+.note{position:absolute;left:140px;top:640px;font-size:24px;color:var(--dim)}
+.win{display:inline-block;font-size:16px;font-weight:700;color:#06251a;background:var(--g);padding:3px 10px;border-radius:999px;margin-left:10px;vertical-align:middle}
+
+/* outro */
+#outro .list{position:absolute;left:140px;top:250px;display:grid;gap:26px}
+#outro .item{display:flex;align-items:center;gap:26px;font-size:48px;font-weight:700;letter-spacing:-1px}
+#outro .item .dot{width:64px;height:64px;font-size:36px}
+#outro .brand{position:absolute;right:140px;top:300px;text-align:center;width:640px}
+#outro .brand img{width:200px}
+#outro .brand h1{font-size:110px;letter-spacing:-4px;margin-top:16px}
+#outro .brand p{font-size:34px;color:var(--y);font-weight:600}
+#outro .brand .src{font-size:22px;color:var(--dim);margin-top:20px;font-weight:400}
+</style></head><body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grain"></div>
+
+<section class="scene" id="hook">
+  <div class="big out" id="hookText"><span class="in" id="h1">You start a free trial.</span><br><span class="in" id="h2">Then you forget.</span></div>
+  <div class="stmt glass in out" id="stmt">
+    <h3><span>Card statement</span><span>Recurring</span></h3>
+    <div class="row in"><span>StreamNest Premium<span class="tag">was free</span></span><b>$13.99</b></div>
+    <div class="row in"><span>IronPulse Fitness<span class="tag">$0 to join</span></span><b>$29.99</b></div>
+    <div class="row in"><span>FreshCrate meal kit<span class="tag">60% off</span></span><b>$59.94</b></div>
+    <div class="row in"><span>IronPulse annual fee<span class="tag">surprise</span></span><b>$49.00</b></div>
+    <div class="total"><span>Paid so far</span><b id="paid">$0</b></div>
+  </div>
+  <div id="fine" class="in"><div class="t">The catch was there all along.<br>Buried in the <span class="tiny" id="tiny">fine print</span></div></div>
+</section>
+
+<section class="scene" id="title"><div class="center"><div>
+  <img src="logo.svg" id="tlogo" alt="">
+  <h1 class="in" id="tname">Trial<span class="grad">Trap</span></h1>
+  <p class="in" id="ttag">Reads the fine print for you, before you pay.</p>
+  <div class="chips in" id="tchips"><span class="chip">Chrome extension</span><span class="chip">Gemini Flash</span><span class="chip">Claude Haiku</span><span class="chip">GPT mini</span></div>
+</div></div></section>
+
+<section class="scene" id="how">
+  <h2 class="in" id="howh">Under the hood</h2>
+  <div class="flow">
+    <div class="node glass in n1" id="n1"><div class="k">Input</div><div class="v">Page text</div></div>
+    <div class="arrow a1" id="a1"></div>
+    <div class="node glass in n2" id="n2"><div class="k">Model · streaming</div><div class="v">JSON reply</div></div>
+    <div class="arrow a2" id="a2"></div>
+    <div class="code glass in" id="code">{ <span class="key">"auto_renews"</span>: true,
+  <span class="key">"regular_price"</span>: 29.99,
+  <span class="key">"cancellation"</span>: { <span class="key">"method"</span>: <span class="str">"mail"</span> },
+  <span class="key">"red_flags"</span>: [{ <span class="key">"quote"</span>:
+      <span class="str">"…exact words…"</span> }],
+  <span class="key">"risk_score"</span>: 9 }</div>
+    <div class="checks">
+      <div class="check glass in" id="c1"><div class="dot">✓</div>Valid JSON</div>
+      <div class="check glass in" id="c2"><div class="dot">✓</div>Matches the schema</div>
+      <div class="check glass in" id="c3"><div class="dot" id="c3d">✓</div>Every quote is on the page</div>
+    </div>
+    <div class="arrow a3" id="a3"></div>
+    <div class="node glass in n4" id="n4"><div class="k">Output</div><div class="v">Verdict</div></div>
+    <div class="loop" id="loop"></div>
+    <div class="loopl" id="loopl">↺ Retry once, with the exact error</div>
+  </div>
+</section>
+
+<section class="scene" id="results">
+  <h2 class="in" id="resh">Baseline: 10 tricky pages, 2 models</h2>
+  <table>
+    <thead class="in" id="thead"><tr><th>Model</th><th>Success</th><th>Valid JSON, 1st try</th><th>Median latency</th><th>Cost / page</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="note in" id="resnote"></p>
+</section>
+
+<section class="scene" id="outro">
+  <div class="list">
+    <div class="item in"><div class="dot">✓</div>Live streaming</div>
+    <div class="item in"><div class="dot">✓</div>Schema-checked JSON</div>
+    <div class="item in"><div class="dot">✓</div>One smart retry</div>
+    <div class="item in"><div class="dot">✓</div>A clear results table</div>
+  </div>
+  <div class="brand in" id="obrand"><img src="logo.svg" alt=""><h1>Trial<span class="grad">Trap</span></h1><p>Know the catch, before you pay.</p><p class="src">Source code on GitHub: trialtrap</p></div>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const at = (t, f) => setTimeout(f, t * 1000);
+const show = (el) => (typeof el === "string" ? $(el) : el).classList.add("show");
+function count(el, to, dur, fmt) {
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / (dur * 1000));
+    el.textContent = fmt(to * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+const SCENES = {
+  hook(b) {
+    at(b[0] + 0.1, () => show("#h1"));
+    at(b[0] + 1.2, () => show("#h2"));
+    at(b[1], () => show("#stmt"));
+    $$("#stmt .row").forEach((r, i) => at(b[1] + 0.5 + i * 0.75, () => show(r)));
+    at(b[1] + 0.8, () => count($("#paid"), 1247, 3.6, money));
+    at(b[2] - 0.5, () => { $("#hookText").classList.add("gone"); $("#stmt").classList.add("gone"); });
+    at(b[2], () => show("#fine"));
+    at(b[2] + 1.4, () => $("#tiny").classList.add("grow"));
+  },
+  title(b) {
+    at(b[0] + 0.1, () => show("#tlogo"));
+    at(b[0] + 0.6, () => show("#tname"));
+    at(b[0] + 1.4, () => show("#ttag"));
+    at(b[0] + 2.4, () => show("#tchips"));
+  },
+  how(b) {
+    at(b[0], () => show("#howh"));
+    at(b[0] + 0.4, () => show("#n1"));
+    at(b[0] + 0.9, () => show("#a1"));
+    at(b[0] + 1.2, () => show("#n2"));
+    at(b[0] + 1.7, () => show("#a2"));
+    at(b[0] + 2.0, () => show("#code"));
+    // b[1]: "Is it valid JSON? ... schema? ... quote on the page?"
+    ["#c1", "#c2", "#c3"].forEach((c, i) => at(b[1] + 0.2 + i * 0.35, () => show(c)));
+    at(b[1] + 2.4, () => $("#c1").classList.add("ok"));
+    at(b[1] + 3.6, () => $("#c2").classList.add("ok"));
+    at(b[1] + 5.0, () => $("#c3").classList.add("ok"));
+    at(b[1] + 5.6, () => { show("#a3"); show("#n4"); });
+    // b[2]: failure -> retry loop -> fixed
+    at(b[2] + 0.2, () => { const c = $("#c3"); c.classList.remove("ok"); c.classList.add("bad"); $("#c3d").textContent = "✕"; });
+    at(b[2] + 1.1, () => { show("#loop"); show("#loopl"); });
+    at(b[2] + 3.6, () => { const c = $("#c3"); c.classList.remove("bad"); c.classList.add("ok"); $("#c3d").textContent = "✓"; });
+  },
+  results(b, data) {
+    show("#resh");
+    const rows = $("#rows");
+    const maxLat = Math.max(...data.map((d) => d.latency));
+    const maxCost = Math.max(...data.map((d) => d.cost));
+    data.forEach((d) => {
+      const tr = document.createElement("tr");
+      tr.className = "in";
+      tr.innerHTML = `<td>${d.label}</td><td><span class="pct" data-v="${d.success}">0%</span></td><td><span class="pct" data-v="${d.validFirst}">0%</span></td>` +
+        `<td>${d.latency.toFixed(1)} s${d.latency === Math.min(...data.map((x) => x.latency)) ? '<span class="win">fastest</span>' : ""}<div class="bar" data-w="${(d.latency / maxLat) * 100}"></div></td>` +
+        `<td>$${d.cost.toFixed(4)}${d.cost === Math.min(...data.map((x) => x.cost)) ? '<span class="win">cheapest</span>' : ""}<div class="bar" data-w="${(d.cost / maxCost) * 100}"></div></td>`;
+      rows.append(tr);
+    });
+    $("#resnote").textContent = "Gemini ran on a free-tier key (HTTP 503 “high demand”, 20 requests a day), so its latency is not representative. Costs are list prices.";
+    at(b[0] + 0.3, () => show("#thead"));
+    $$("#rows tr").forEach((r, i) => at(b[0] + 1.0 + i * 0.5, () => show(r)));
+    at(b[1] + 0.2, () => $$(".pct").forEach((p) => count(p, Number(p.dataset.v), 1.4, (n) => Math.round(n) + "%")));
+    at(b[2] + 0.2, () => $$(".bar").forEach((x) => (x.style.width = x.dataset.w + "%")));
+    at(b[2] + 1.0, () => show("#resnote"));
+  },
+  outro(b) {
+    $$("#outro .item").forEach((it, i) => at(b[0] + 0.2 + i * 0.9, () => { show(it); at(0.35, () => it.querySelector(".dot").parentElement.classList.add("done")); }));
+    at(b[1] - 0.2, () => show("#obrand"));
+  },
+};
+const style = document.createElement("style");
+style.textContent = "#outro .item.done .dot{background:var(--g);color:#06251a;box-shadow:0 0 40px rgba(61,220,151,.6)}";
+document.head.append(style);
+
+// Called by the recorder: beat start times in seconds from now.
+window.play = (scene, beats, data) => {
+  $("#" + scene).classList.add("on");
+  SCENES[scene](beats, data);
+};
+</script>
+</body></html>

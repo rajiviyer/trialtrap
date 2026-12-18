@@ -1,3 +1,5 @@
 node_modules/
 dist/
 .env
+showcase/build/
+showcase/tmp/
