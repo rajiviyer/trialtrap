@@ -81,7 +81,7 @@ const median = (xs) => {
   const s = xs.filter((x) => x != null).sort((a, b) => a - b);
   return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN;
 };
-let md = `# Fine Print: baseline results\n\n`;
+let md = `# TrialTrap: baseline results\n\n`;
 md += `${tasks.length} task pages x ${runs} run(s) per model. Run on ${new Date().toISOString().slice(0, 10)}.\n\n`;
 md += `| Model | Success | Valid JSON (1st try) | Passed all checks (1st try) | Valid after 1 retry | Median latency | Median first token | Avg cost / page | Total cost |\n`;
 md += `|---|---|---|---|---|---|---|---|---|\n`;

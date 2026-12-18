@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Fine Print",
+  "name": "TrialTrap",
   "version": "0.1.0",
   "description": "Before you pay: reads the fine print on any signup or checkout page and tells you what it really costs and how hard it is to cancel.",
   "permissions": ["sidePanel", "scripting", "storage"],
@@ -9,7 +9,7 @@
     "https://api.anthropic.com/*",
     "https://generativelanguage.googleapis.com/*"
   ],
-  "action": { "default_title": "Fine Print: check this page" },
+  "action": { "default_title": "TrialTrap: check this page" },
   "side_panel": { "default_path": "panel.html" },
   "background": { "service_worker": "background.js" }
 }

@@ -1,4 +1,4 @@
-# Fine Print
+# TrialTrap
 
 A Chrome extension that reads the fine print **before you pay**. Open any signup, checkout or pricing page, click the icon, and in a few seconds you see:
 
@@ -7,7 +7,7 @@ A Chrome extension that reads the fine print **before you pay**. Open any signup
 - how to cancel (online / email / phone / **certified mail** / **in person**), the notice period and any fee
 - red flags, each backed by the **exact sentence from the page**; click one to jump to it.
 
-**Why it matters:** "subscription traps" (trials that quietly convert, cancel-by-mail gyms, intro prices that triple) cost consumers billions a year. The tools that exist today are bank-side subscription trackers that only tell you *after* you've been charged. Fine Print checks the page at the moment you decide, for **well under a tenth of a cent per page** with Claude Haiku 5.5 (exact numbers in the results table).
+**Why it matters:** "subscription traps" (trials that quietly convert, cancel-by-mail gyms, intro prices that triple) cost consumers billions a year. The tools that exist today are bank-side subscription trackers that only tell you *after* you've been charged. TrialTrap checks the page at the moment you decide, for **well under a tenth of a cent per page** with Claude Haiku 5.5 (exact numbers in the results table).
 
 ## What the assignment asked for, and where it is
 
@@ -36,7 +36,7 @@ npm test            # offline test of the validate/retry loop (no API key)
 npm run build       # writes dist/
 ```
 
-Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → choose `dist/`. Click the Fine Print icon, open **API keys** in the side panel, paste a key, then click **Check this page**.
+Chrome → `chrome://extensions` → Developer mode → **Load unpacked** → choose `dist/`. Click the TrialTrap icon, open **API keys** in the side panel, paste a key, then click **Check this page**.
 Try it on `demo/index.html` (turn on "Allow access to file URLs" for the extension) or on any real signup page.
 
 ### Eval
