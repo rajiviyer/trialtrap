@@ -90,8 +90,9 @@ async function run() {
     }
     setStatus(
       (r.attempts.length > 1 ? "Fixed on retry. The reply now passes every check." : "Done. The reply passed schema and quote checks.") +
-        (trimmed ? ` Warning: this page is long, and only its first ${MAX_CHARS.toLocaleString()} characters were read.` : ""),
-      trimmed,
+        (trimmed ? ` Warning: this page is long, and only its first ${MAX_CHARS.toLocaleString()} characters were read.` : "") +
+        r.warnings.map((w) => ` Check: ${w}`).join(""),
+      trimmed || r.warnings.length > 0,
     );
     $("liveWrap").open = r.attempts.length > 1; // keep the evidence visible when a retry happened
     render(r.data, tab.id);
@@ -183,10 +184,25 @@ function render(v, tabId) {
                 document.querySelectorAll(`[${HL}]`).forEach((e) => e.remove());
                 const sel = window.getSelection();
                 sel.removeAllRanges();
-                // Try the whole quote first; long quotes split across elements may only match a prefix.
-                const tries = [q, q.slice(0, 120), q.slice(0, 60)].filter((t, i, a) => t.length >= 8 && a.indexOf(t) === i);
-                if (!tries.some((t) => (sel.removeAllRanges(), window.find(t, false, false, true)))) return false;
-                const range = sel.getRangeAt(0);
+                // Try the whole quote first. A long quote split across elements may only match a prefix,
+                // so a prefix match counts only if the full quote starts right there (same normalization as validation).
+                const norm = (s) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+                const fullAt = (r) => {
+                  const rest = document.createRange();
+                  rest.setStart(r.startContainer, r.startOffset);
+                  rest.setEnd(document.body, document.body.childNodes.length);
+                  return norm(rest.toString().slice(0, q.length * 2 + 200)).startsWith(norm(q));
+                };
+                let range = null;
+                if (window.find(q, false, false, true)) range = sel.getRangeAt(0);
+                for (const t of [q.slice(0, 120), q.slice(0, 60)].filter((t) => t.length >= 8 && t !== q)) {
+                  sel.removeAllRanges();
+                  for (let i = 0; !range && i < 50 && window.find(t, false, false, false); i++) {
+                    if (fullAt(sel.getRangeAt(0))) range = sel.getRangeAt(0);
+                  }
+                  if (range) break;
+                }
+                if (!range) return sel.removeAllRanges(), false;
                 range.startContainer.parentElement?.scrollIntoView({ block: "center", behavior: "smooth" });
                 setTimeout(() => {
                   for (const b of range.getClientRects()) {
@@ -204,7 +220,7 @@ function render(v, tabId) {
                 return true;
               },
             }).catch(() => [{ result: false }]);
-            if (!found) setStatus("Couldn't find that sentence on the page. It may be split across elements, or the page has changed.", true);
+            if (!found) setStatus("Couldn't find the exact location of that quote on the page. It may be split across elements, or the page has changed.", true);
           };
           return li;
         })

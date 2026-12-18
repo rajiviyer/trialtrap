@@ -55,12 +55,18 @@ export function groundingErrors(v, pageText) {
   });
   if (v.auto_renews && !v.is_recurring) errors.push("auto_renews is true but is_recurring is false");
   if (v.billing_interval === "one_time" && v.auto_renews) errors.push("billing_interval is one_time but auto_renews is true");
-  // With no intro offer, a plan that renews automatically costs at least a full year of its regular price.
+  return errors;
+}
+
+// Warnings don't reject the reply or trigger the retry: they flag numbers to double-check.
+// A prorated first period, a discount or a scheduled price change can make an unusual total correct.
+export function groundingWarnings(v) {
+  const warnings = [];
   const perYear = { week: 52, month: 12, year: 1 }[v.billing_interval];
   if (v.auto_renews && v.intro_period_days === 0 && perYear && v.regular_price !== null && v.first_year_cost !== null) {
-    const min = v.regular_price * perYear;
-    if (v.first_year_cost < min - 0.01)
-      errors.push(`first_year_cost ${v.first_year_cost} is below ${perYear} x regular_price (${min.toFixed(2)}) for a plan with no intro offer`);
+    const full = v.regular_price * perYear;
+    if (v.first_year_cost < full - 0.01)
+      warnings.push(`First-year cost (${v.first_year_cost}) is less than a full year at the regular price (${full.toFixed(2)}). That's right only if the page mentions proration, a discount or a price change.`);
   }
-  return errors;
+  return warnings;
 }

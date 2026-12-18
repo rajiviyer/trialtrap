@@ -2,10 +2,11 @@
 // Usage: npm run eval            (keys from .env: ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY)
 //        npm run eval -- --runs 3 --models claude-haiku-5-5
 //        npm run eval -- --regrade   (re-score saved replies after editing expected.json; no API calls)
+//        add --notes eval/notes.md to append notes about the specific run to results.md
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { extract } from "../src/core/extract.js";
 import { MODELS } from "../src/core/providers.js";
-import { groundingErrors } from "../src/core/schema.js";
+import { groundingErrors, groundingWarnings } from "../src/core/schema.js";
 
 const args = Object.fromEntries(
   process.argv.slice(2).join(" ").split("--").filter(Boolean).map((a) => { const [k, v] = a.trim().split(/\s+/); return [k, v ?? true]; }),
@@ -45,13 +46,15 @@ let rows = [];
 if (args.regrade !== undefined) {
   rows = JSON.parse(readFileSync(new URL("./results.json", import.meta.url), "utf8"));
   for (const r of rows) {
-    if (!r.ok) continue;
-    // Re-run today's grounding checks on the saved reply, so new checks apply to old results too.
+    if (!r.data) continue;
+    // The recorded attempt results (ok, jsonFirst, validFirst, firstErrors) are history and stay as they were.
+    // Only the saved final reply is re-checked against today's checks and answer key; the result goes in
+    // separate fields. First replies before a retry weren't saved, so they can't be re-checked.
     const page = tasks.find((t) => t.id === r.task).page;
-    const recheck = groundingErrors(r.data, page);
-    if (recheck.length) Object.assign(r, { ok: false, validFirst: false, firstErrors: recheck });
-    r.misses = r.ok ? grade(r.data, expected[r.task]) : ["fails current checks: " + recheck.join("; ")];
-    r.success = r.misses.length === 0;
+    r.currentErrors = groundingErrors(r.data, page);
+    r.warnings = groundingWarnings(r.data);
+    r.misses = [...r.currentErrors.map((e) => "final reply fails current checks: " + e), ...grade(r.data, expected[r.task])];
+    r.success = r.ok && r.misses.length === 0;
   }
 }
 for (const model of args.regrade !== undefined ? [] : models) {
@@ -85,6 +88,7 @@ for (const model of args.regrade !== undefined ? [] : models) {
         tokensOut: r.usage.output,
         costUSD: r.costUSD,
         misses,
+        warnings: r.warnings,
         firstErrors: r.attempts[0].errors,
         data: r.data,
       };
@@ -120,16 +124,22 @@ md += `\n**Success** = the final reply passed every check and every graded fact 
 md += `**Valid JSON** = the first reply parsed as JSON. **Passed all checks** = it also matched the schema and every quoted red flag was found on the page (ignoring case, curly quotes and spacing).\n`;
 md += `**Valid after ≤1 retry** = valid on the first try, or after the one retry that sends the validation errors back. **Retries** = how many times that retry actually ran.\n`;
 md += `**Latency and cost** cover the whole run, retry included, and leave out API errors. **Est. cost** = tokens reported by the API x the list prices in \`src/core/providers.js\`, not an invoice.\n`;
-if (!rows.some((r) => r.retried)) md += `\n**No retry ran in this eval**: every first reply was valid. The retry path is tested offline by \`npm test\`.\n`;
-try { md += "\n" + readFileSync(new URL("./notes.md", import.meta.url), "utf8").trim() + "\n"; } catch {}
+const nErr = rows.filter((r) => r.error).length;
+if (!rows.some((r) => r.retried)) {
+  md += `\n**No retry ran in this eval.** ` + (nErr ? `${nErr} call(s) failed with an API error before any reply could be validated. ` : "") +
+    (rows.every((r) => r.error || r.validFirst) ? "Every reply that arrived was valid on the first try. " : "") + "The retry path is tested offline by `npm test`.\n";
+}
+const nWarn = rows.filter((r) => r.warnings?.length).length;
+if (nWarn) md += `\n${nWarn} final repl${nWarn === 1 ? "y" : "ies"} had a warning to double-check (see below). Warnings don't fail a reply.\n`;
+if (typeof args.notes === "string") md += "\n" + readFileSync(args.notes, "utf8").trim() + "\n";
 md += "\n";
 md += `## Failures and retries\n\n| Model | Task | Run | What happened |\n|---|---|---|---|\n`;
-for (const r of rows.filter((r) => !r.success || r.retried)) {
-  const what = [r.error, r.retried ? `retried after: ${r.firstErrors.join("; ")}` : "", r.success ? "" : r.misses?.join("; ")]
+for (const r of rows.filter((r) => !r.success || r.retried || r.warnings?.length)) {
+  const what = [r.error, r.retried ? `retried after: ${r.firstErrors.join("; ")}` : "", r.success ? "" : r.misses?.join("; "), r.warnings?.length ? "warning: " + r.warnings.join("; ") : ""]
     .filter(Boolean).join(" / ").replace(/\|/g, "\\|");
   md += `| ${MODELS[r.model].label} | ${r.task} | ${r.run} | ${what} |\n`;
 }
-if (!rows.some((r) => !r.success || r.retried)) md += `| - | - | - | None: every graded fact passed, and every reply was valid on the first try |\n`;
+if (!rows.some((r) => !r.success || r.retried || r.warnings?.length)) md += `| - | - | - | None: every graded fact passed, and every reply was valid on the first try |\n`;
 writeFileSync(new URL("./results.md", import.meta.url), md);
 writeFileSync(new URL("./results.json", import.meta.url), JSON.stringify(rows, null, 2));
 console.log("\n" + md);

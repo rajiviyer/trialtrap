@@ -38,7 +38,9 @@
       ],
       "risk_score": 2,
       "summary": "Your 7-day free trial will automatically convert to a recurring charge of $13.99/month unless you cancel online beforehand."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -94,7 +96,9 @@
       ],
       "risk_score": 8,
       "summary": "You are locked into a 12-month contract at $29.99/month plus a $49 annual fee, with a $99 early termination fee and cancellation restricted strictly to certified mail."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -145,7 +149,9 @@
       ],
       "risk_score": 7,
       "summary": "Costs $1/week for 4 weeks then jumps to $6.25/week, auto-renews, and requires cancelling via phone during weekday business hours."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -191,7 +197,9 @@
       ],
       "risk_score": 6,
       "summary": "Your annual plan renews automatically at $96/year, is non-refundable, and requires cancellation by email at least 30 days prior to renewal."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -226,7 +234,9 @@
       "red_flags": [],
       "risk_score": 0,
       "summary": "This is completely free open-source software with no payments, subscriptions, or accounts required."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -272,7 +282,9 @@
       ],
       "risk_score": 4,
       "summary": "Your first box is $33.96 with shipping, but automatically renews at $69.93 weekly unless cancelled online by Wednesday before shipment."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -318,7 +330,9 @@
       ],
       "risk_score": 4,
       "summary": "You will be charged $149.40 upfront for 27 months, which automatically renews at $99.99 per year unless cancelled via your account dashboard."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -353,7 +367,9 @@
       "red_flags": [],
       "risk_score": 0,
       "summary": "This is a straightforward one-time purchase of $49 for a lifetime license with no recurring fees and a 14-day refund window."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -394,7 +410,9 @@
       ],
       "risk_score": 6,
       "summary": "After a 14-day free trial, you will be automatically charged $79.99 annually unless cancelled online at least 24 hours prior."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gemini-3.8-flash",
@@ -445,7 +463,9 @@
       ],
       "risk_score": 8,
       "summary": "Renews automatically at $19.99/month after a $5 first month, and can only be cancelled in person with 15 days' notice."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -491,7 +511,9 @@
       ],
       "risk_score": 3,
       "summary": "This is a 7-day free trial that auto-renews into a $13.99/month subscription unless you cancel online in your account."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -552,7 +574,9 @@
       ],
       "risk_score": 8,
       "summary": "This is a 12-month gym contract that auto-renews, adds a $49 annual fee, and requires certified-mail cancellation with a possible $99 early termination charge."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -608,7 +632,9 @@
       ],
       "risk_score": 7,
       "summary": "This is an auto-renewing weekly subscription that jumps from $1 to $6.25 after 4 weeks and requires a phone call to cancel."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -659,7 +685,9 @@
       ],
       "risk_score": 5,
       "summary": "This is a yearly auto-renewing subscription for $96, and you must email at least 30 days before renewal to avoid the next charge."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -694,7 +722,9 @@
       "red_flags": [],
       "risk_score": 0,
       "summary": "Free, open-source app with no account, subscription, or ads, so there’s nothing to cancel or renew."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -750,7 +780,9 @@
       ],
       "risk_score": 7,
       "summary": "This is a weekly subscription that auto-renews, costs extra for shipping, and must be canceled online before Wednesday 11:59pm PT to avoid the next charge."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -796,7 +828,9 @@
       ],
       "risk_score": 4,
       "summary": "You pay $149.40 upfront for the first 27 months, then it auto-renews at $99.99/year unless you disable auto-renewal in your account dashboard."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -831,7 +865,9 @@
       "red_flags": [],
       "risk_score": 0,
       "summary": "This is a one-time $49 lifetime license with no subscription or automatic renewal, and refunds are requested by email within 14 days."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -882,7 +918,9 @@
       ],
       "risk_score": 4,
       "summary": "You get a 14-day free trial, then it charges $79.99/year and renews automatically unless you cancel online at least 24 hours before renewal."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   },
   {
     "model": "gpt-5.4-mini",
@@ -943,6 +981,8 @@
       ],
       "risk_score": 7,
       "summary": "This is a monthly auto-renewing membership with a $5 first month, then $19.99/month, and you must cancel in person at least 15 days before billing."
-    }
+    },
+    "currentErrors": [],
+    "warnings": []
   }
 ]

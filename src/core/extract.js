@@ -1,6 +1,6 @@
 // The heart of the assignment: stream -> parse -> validate -> retry once with
 // the error message -> give up honestly.
-import { Verdict, groundingErrors } from "./schema.js";
+import { Verdict, groundingErrors, groundingWarnings } from "./schema.js";
 import { SYSTEM_PROMPT, userMessage, retryMessage } from "./prompt.js";
 import { stream as defaultStream, costUSD } from "./providers.js";
 
@@ -24,7 +24,7 @@ export function validate(text, pageText) {
   }
   const g = groundingErrors(r.data, pageText);
   if (g.length) return { ok: false, jsonOk: true, errors: g, data: r.data };
-  return { ok: true, jsonOk: true, errors: [], data: r.data };
+  return { ok: true, jsonOk: true, errors: [], warnings: groundingWarnings(r.data), data: r.data };
 }
 
 /**
@@ -54,17 +54,18 @@ export async function extract({ model, apiKey, pageText, url, onEvent = () => {}
     const v = validate(text, pageText);
     if (step.value.truncated && !v.ok) v.errors.unshift("Reply was cut off at the token limit");
     attempts.push({ n, jsonOk: v.jsonOk, ok: v.ok, errors: v.errors });
-    if (v.ok) return finish(v.data);
+    if (v.ok) return finish(v.data, v.warnings);
 
     onEvent({ type: "invalid", errors: v.errors });
     messages.push({ role: "assistant", text }, { role: "user", text: retryMessage(v.errors) });
   }
   return finish(null);
 
-  function finish(data) {
+  function finish(data, warnings = []) {
     return {
       ok: data !== null,
       data,
+      warnings,
       attempts,
       latencyMs: performance.now() - t0,
       ttftMs,

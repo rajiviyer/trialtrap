@@ -56,11 +56,13 @@ assert.match(out.r.attempts[1].errors.join(), /risk_score/);
 ({ r } = await run(["```json\n" + JSON.stringify(good) + "\n```"]));
 assert.equal(r.ok, true);
 
-// 6. impossible first-year cost (no intro offer, monthly, less than 12 x price) -> retried with the arithmetic error
+// 6. a low first-year cost is a warning to double-check, not a failure: no retry
 const cheap = { ...good, intro_price: null, intro_period_days: 0, first_year_cost: 9.99 };
-out = await run([JSON.stringify(cheap), JSON.stringify({ ...cheap, first_year_cost: 119.88 })]);
-assert.equal(out.r.ok, true);
-assert.equal(out.r.attempts.length, 2);
-assert.match(out.r.attempts[0].errors.join(), /first_year_cost/);
+({ r } = await run([JSON.stringify(cheap)]));
+assert.equal(r.ok, true);
+assert.equal(r.attempts.length, 1);
+assert.match(r.warnings.join(), /First-year cost/);
+({ r } = await run([JSON.stringify({ ...cheap, first_year_cost: 119.88 })]));
+assert.equal(r.warnings.length, 0);
 
 console.log("selftest: 6/6 passed");
