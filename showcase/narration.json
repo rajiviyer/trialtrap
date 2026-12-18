@@ -106,13 +106,13 @@
   "type": "card",
   "beats": [
    [
-    "To measure it, I built a baseline of ten tricky pages, and ran it on two models: Gemini 3.8 Flash, and GPT-5.4 mini."
+    "To measure it, I built a baseline of ten tricky pages, and ran it on three models: Claude Haiku, Gemini 3.8 Flash, and GPT-5.4 mini."
    ],
    [
-    "Both got every graded fact right, and every reply was valid JSON on the very first try."
+    "Every final reply passed validation. Once, Haiku sent broken JSON, and the retry fixed it, live. Gemini and GPT got every graded fact right."
    ],
    [
-    "GPT-5.4 mini answered in about three seconds. At list prices, Gemini would cost about half as much, but on a free-tier key, it was much slower."
+    "Haiku was the cheapest, and nearly as fast as GPT, at about four seconds. Gemini, on a free-tier key, was much slower."
    ]
   ]
  },

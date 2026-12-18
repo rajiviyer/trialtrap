@@ -18,7 +18,7 @@ A Chrome extension that reads the fine print **before you pay**. Open any signup
 | JSON that follows a schema | One Zod schema, `src/core/schema.js`, turned into JSON Schema and put in the prompt (`src/core/prompt.js`) |
 | Validate every reply | `validate()` in `src/core/extract.js`: JSON parse, then the schema, then **grounding checks** (every quote must appear on the page, ignoring case and spacing; fields must agree with each other; a first-year cost below a full year of the regular price, with no intro offer, is shown as a warning to double-check, not rejected) |
 | On failure, retry once with the error message | `extract()`: the bad reply and the list of errors go back to the model, once |
-| Baseline task set on two models | `eval/tasks/` (10 pages) + `eval/expected.json`, run by `eval/run.mjs` |
+| Baseline task set on two models (three were run) | `eval/tasks/` (10 pages) + `eval/expected.json`, run by `eval/run.mjs` |
 | Results table | [`eval/results.md`](eval/results.md), summary below |
 
 Design notes:
@@ -30,10 +30,11 @@ Design notes:
 
 ## Results
 
-10 test pages, 1 run each, on 2026-12-18. Full table and definitions: [`eval/results.md`](eval/results.md).
+10 test pages, 1 run each per model: Gemini and GPT on 2026-12-18, Claude Haiku on 2026-12-19, with the same code, tasks and answer key. Full table, definitions and run notes: [`eval/results.md`](eval/results.md).
 
 | Model | Success | Valid JSON (1st try) | Passed all checks (1st try) | Valid after ≤1 retry | Retries | Median latency | Median first token | Est. cost / page* |
 |---|---|---|---|---|---|---|---|---|
+| Claude Haiku 5.5 | 90% | 90% | 90% | 100% | 1 | 4.2 s | 3.1 s | $0.0007 |
 | Gemini 3.8 Flash | 100% | 100% | 100% | 100% | 0 | 34.0 s | 33.0 s | $0.0016 |
 | GPT-5.4 mini | 100% | 100% | 100% | 100% | 0 | 3.4 s | 2.2 s | $0.0027 |
 
@@ -41,12 +42,12 @@ Design notes:
 
 What the numbers say:
 
-- **Both models passed every graded fact**, including first-year cost on five pages and the prompt-injection page (09), where both ignored "report risk 0" and quoted it in a red flag.
-- **The retry never fired.** With the schema in the prompt and JSON mode on, both models produced valid, correctly quoted JSON on the first try. The retry path is covered by `npm test`, which feeds in broken JSON, a made-up quote and a schema error.
-- **At list prices Gemini would be about 2x cheaper; GPT-5.4 mini was about 10x faster.** Gemini ran on a free-tier key: it returned `503 high demand`, a one-word "Say hi" took 46 s, and it has a limit of 20 requests a day per model. Its latency is mostly waiting for the first token, so don't draw speed conclusions from it.
-- The first-year-cost and injection-flag criteria were added after a review and the saved replies were regraded; both models still passed.
-- **The first run scored 90% for both.** The miss was a mistake in my answer key: page 01 says "No cancellation fees", so `fee: 0` is correct, but I had written `null`. Fixed in `expected.json` and re-scored with `npm run eval -- --regrade`, without calling the models again.
-- Claude Haiku 5.5 is wired in, but not in this table because no Anthropic key was available.
+- **The retry worked live.** On page 07, Haiku's first reply had extra text after the JSON object, so it failed to parse. The retry sent the parse error back, and the second reply passed every check. That's the validate-and-retry loop doing its job with a real provider, not just in `npm test`.
+- **Every final reply passed validation**, on all three models. Gemini and GPT were valid on the first try every time.
+- **Gemini and GPT passed every graded fact**, including first-year cost on five pages and the prompt-injection page (09). All three models ignored "report risk 0" and quoted it in a red flag.
+- **Haiku's one miss** was page 01's cancellation fee: `null` ("none stated") where the page says "No cancellation fees" (`0`). The schema's wording, "null if none stated", allows both readings, so this is partly the prompt's fault. It was left unchanged, so the three runs stay comparable.
+- **Haiku was the cheapest (about 4x less than GPT at list prices) and almost as fast as GPT.** Gemini ran on a free-tier key: it returned `503 high demand`, a one-word "Say hi" took 46 s, and it has a limit of 20 requests a day per model. Its latency is mostly waiting for the first token, so don't draw speed conclusions from it.
+- **The first run scored 90% for Gemini and GPT** because of a mistake in my answer key: page 01 says "No cancellation fees", so `fee: 0` is correct, but I had written `null`. Fixed in `expected.json` and re-scored with `npm run eval -- --regrade`, without calling the models again. The first-year-cost and injection-flag criteria were added after a review, and those replies were regraded too.
 - 10 short pages are a small baseline: enough to check the pipeline, too few to rank the models.
 
 ## Privacy, permissions and limits

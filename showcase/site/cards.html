@@ -73,7 +73,7 @@ td{padding:26px 24px;background:rgba(255,255,255,.06);font-variant-numeric:tabul
 td:first-child{border-radius:20px 0 0 20px;font-weight:700}td:last-child{border-radius:0 20px 20px 0}
 .pct{font-weight:800;font-size:40px;color:var(--g)}
 .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--b));width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1);margin-top:10px}
-.note{position:absolute;left:140px;top:640px;font-size:24px;color:var(--dim)}
+.note{position:absolute;left:140px;top:790px;width:1640px;font-size:24px;color:var(--dim)}
 .win{display:inline-block;font-size:16px;font-weight:700;color:#06251a;background:var(--g);padding:3px 10px;border-radius:999px;margin-left:10px;vertical-align:middle}
 
 /* outro */
@@ -134,9 +134,9 @@ td:first-child{border-radius:20px 0 0 20px;font-weight:700}td:last-child{border-
 </section>
 
 <section class="scene" id="results">
-  <h2 class="in" id="resh">Baseline: 10 tricky pages, 2 models</h2>
+  <h2 class="in" id="resh">Baseline: 10 tricky pages, 3 models</h2>
   <table>
-    <thead class="in" id="thead"><tr><th>Model</th><th>Success</th><th>Valid JSON, 1st try</th><th>Median latency</th><th>Est. cost / page</th></tr></thead>
+    <thead class="in" id="thead"><tr><th>Model</th><th>Success</th><th>Valid JSON, 1st try</th><th>Valid after retry</th><th>Median latency</th><th>Est. cost / page</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <p class="note in" id="resnote"></p>
@@ -211,12 +211,12 @@ const SCENES = {
     data.forEach((d) => {
       const tr = document.createElement("tr");
       tr.className = "in";
-      tr.innerHTML = `<td>${d.label}</td><td><span class="pct" data-v="${d.success}">0%</span></td><td><span class="pct" data-v="${d.validFirst}">0%</span></td>` +
+      tr.innerHTML = `<td>${d.label}</td><td><span class="pct" data-v="${d.success}">0%</span></td><td><span class="pct" data-v="${d.validFirst}">0%</span></td><td><span class="pct" data-v="${d.validAfter}">0%</span>${d.retries ? `<span class="win">${d.retries} live retry</span>` : ""}</td>` +
         `<td>${d.latency.toFixed(1)} s${d.latency === Math.min(...data.map((x) => x.latency)) ? '<span class="win">fastest</span>' : ""}<div class="bar" data-w="${(d.latency / maxLat) * 100}"></div></td>` +
         `<td>$${d.cost.toFixed(4)}${d.cost === Math.min(...data.map((x) => x.cost)) ? '<span class="win">cheapest</span>' : ""}<div class="bar" data-w="${(d.cost / maxCost) * 100}"></div></td>`;
       rows.append(tr);
     });
-    $("#resnote").textContent = "Gemini ran on a free-tier key (HTTP 503 “high demand”, 20 requests a day), so its latency is not representative. Costs are estimates at list prices; the free tier cost $0. No retry was needed in the eval.";
+    $("#resnote").textContent = "Gemini ran on a free-tier key (HTTP 503 “high demand”, 20 requests a day), so its latency is not representative. Costs are estimates at list prices; the free tier cost $0. Haiku ran a day later, on the same code and tasks.";
     at(b[0] + 0.3, () => show("#thead"));
     $$("#rows tr").forEach((r, i) => at(b[0] + 1.0 + i * 0.5, () => show(r)));
     at(b[1] + 0.2, () => $$(".pct").forEach((p) => count(p, Number(p.dataset.v), 1.4, (n) => Math.round(n) + "%")));

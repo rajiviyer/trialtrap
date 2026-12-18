@@ -422,6 +422,8 @@ function resultsData() {
       label: label[m] ?? m,
       success: Math.round((100 * rs.filter((r) => r.success).length) / rs.length),
       validFirst: Math.round((100 * rs.filter((r) => r.jsonFirst).length) / rs.length),
+      validAfter: Math.round((100 * rs.filter((r) => r.ok).length) / rs.length),
+      retries: rs.filter((r) => r.retried).length,
       latency: med(rs.map((r) => r.latencyMs)) / 1000,
       cost: rs.reduce((a, r) => a + r.costUSD, 0) / rs.length,
     };

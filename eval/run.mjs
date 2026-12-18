@@ -112,16 +112,17 @@ for (const model of args.regrade !== undefined ? [] : models) {
 }
 
 // ---- summary table ----
+const secs = (ms) => (ms == null ? "-" : `${(ms / 1000).toFixed(1)} s`);
 const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : "-");
 const median = (xs) => {
   const s = xs.filter((x) => x != null).sort((a, b) => a - b);
-  if (!s.length) return NaN;
+  if (!s.length) return null;
   const m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 let md = `# TrialTrap: baseline results\n\n`;
 const nRuns = Math.max(...rows.map((r) => r.run));
-md += `${tasks.length} task pages x ${nRuns} run(s) per model. Generated ${new Date().toISOString().slice(0, 10)}.\n\n`;
+md += `${tasks.length} task pages x ${nRuns} run(s) per model. Generated ${new Date().toLocaleDateString("en-CA")}.\n\n`;
 md += `| Model | Success | Valid JSON (1st try) | Passed all checks (1st try) | Valid after ≤1 retry | Retries | API errors | Median latency | Median first token | Est. cost / page | Est. total cost |\n`;
 md += `|---|---|---|---|---|---|---|---|---|---|---|\n`;
 const tableModels = [...new Set(rows.map((r) => r.model))];
@@ -131,7 +132,7 @@ for (const model of tableModels) {
   const n = rs.length;
   const done = rs.filter((r) => !r.error); // API errors have no latency or cost, so they are left out of both
   const cost = done.reduce((a, r) => a + r.costUSD, 0);
-  md += `| ${MODELS[model].label} | ${pct(rs.filter((r) => r.success).length, n)} | ${pct(rs.filter((r) => r.jsonFirst).length, n)} | ${pct(rs.filter((r) => r.validFirst).length, n)} | ${pct(rs.filter((r) => r.ok).length, n)} | ${rs.filter((r) => r.retried).length} | ${n - done.length} | ${(median(done.map((r) => r.latencyMs)) / 1000).toFixed(1)} s | ${(median(done.map((r) => r.ttftMs)) / 1000).toFixed(1)} s | $${done.length ? (cost / done.length).toFixed(5) : "-"} | $${cost.toFixed(4)} |\n`;
+  md += `| ${MODELS[model].label} | ${pct(rs.filter((r) => r.success).length, n)} | ${pct(rs.filter((r) => r.jsonFirst).length, n)} | ${pct(rs.filter((r) => r.validFirst).length, n)} | ${pct(rs.filter((r) => r.ok).length, n)} | ${rs.filter((r) => r.retried).length} | ${n - done.length} | ${secs(median(done.map((r) => r.latencyMs)))} | ${secs(median(done.map((r) => r.ttftMs)))} | $${done.length ? (cost / done.length).toFixed(5) : "-"} | $${cost.toFixed(4)} |\n`;
 }
 md += `\n**Success** = the final reply passed every check and every graded fact in \`eval/expected.json\` was right (only facts the page states unambiguously are graded).\n`;
 md += `**Valid JSON** = the first reply parsed as JSON. **Passed all checks** = it also matched the schema and every quoted red flag was found on the page (ignoring case, curly quotes and spacing).\n`;

@@ -11,8 +11,8 @@ What's inside:
 - Gemini Flash, Claude Haiku or GPT mini, with your own key
 - The reply streams in live as JSON
 - Every reply is validated: valid JSON, matches the schema, and every quote must appear on the page
-- If a check fails, one retry with the exact error message
-- Baseline eval: 10 tricky pages, 2 models (success, valid-JSON rate, latency, cost)
+- If a check fails, one retry with the exact error message (it fired for real once in the eval, and fixed the reply)
+- Baseline eval: 10 tricky pages, 3 models (success, valid-JSON rate, latency, cost)
 - Resists prompt injection hidden in the page
 
 Chapters
@@ -23,8 +23,8 @@ Chapters
 1:13 Schema validation and retry
 1:31 Retry, proven live
 1:57 Prompt injection
-2:17 Results: 2 models, 10 pages
-2:41 Recap
+2:17 Results: 3 models, 10 pages
+2:45 Recap
 
 The demo pages and brands (IronPulse, StreamNest, CoreLoop) are fictional. The model replies in the video are real; the long wait for Gemini (free-tier key) is fast-forwarded, the stream is shown in slow motion, and in the retry demo the first reply is deliberately tampered with, as labeled on screen.
 
