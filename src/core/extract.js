@@ -29,7 +29,7 @@ export function validate(text, pageText) {
 
 /**
  * Run one extraction with at most one retry.
- * onEvent receives {type:"attempt", n} | {type:"token", text} | {type:"invalid", errors}.
+ * onEvent receives {type:"attempt", n} | {type:"token", text} | {type:"invalid", errors, jsonOk}.
  */
 export async function extract({ model, apiKey, pageText, url, onEvent = () => {}, signal, streamFn = defaultStream }) {
   const t0 = performance.now();
@@ -56,7 +56,7 @@ export async function extract({ model, apiKey, pageText, url, onEvent = () => {}
     attempts.push({ n, jsonOk: v.jsonOk, ok: v.ok, errors: v.errors });
     if (v.ok) return finish(v.data, v.warnings);
 
-    onEvent({ type: "invalid", errors: v.errors });
+    onEvent({ type: "invalid", errors: v.errors, jsonOk: v.jsonOk });
     messages.push({ role: "assistant", text }, { role: "user", text: retryMessage(v.errors) });
   }
   return finish(null);

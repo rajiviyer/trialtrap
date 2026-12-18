@@ -54,7 +54,10 @@ if (args.regrade !== undefined) {
     const v = validate(JSON.stringify(r.data), page);
     r.currentErrors = v.errors;
     r.warnings = v.warnings ?? [];
-    r.misses = [...r.currentErrors.map((e) => "final reply fails current checks: " + e), ...grade(r.data, expected[r.task])];
+    // Grade only a reply that passes the current checks: grading assumes the schema's shape.
+    r.misses = r.currentErrors.length
+      ? r.currentErrors.map((e) => "final reply fails current checks: " + e)
+      : grade(r.data, expected[r.task]);
     r.success = r.ok && r.misses.length === 0;
   }
 }
@@ -69,10 +72,10 @@ for (const model of args.regrade !== undefined ? [] : models) {
       process.stdout.write(`${model} run ${run} ${t.id} ... `);
       let r;
       // Keep the attempt history from events, so an API error during the retry still shows that a retry ran.
-      const seen = { attempts: 0, invalid: [] };
+      const seen = { attempts: 0, invalid: [], jsonOk: [] };
       const onEvent = (e) => {
         if (e.type === "attempt") seen.attempts = e.n;
-        if (e.type === "invalid") seen.invalid.push(e.errors);
+        if (e.type === "invalid") seen.invalid.push(e.errors), seen.jsonOk.push(e.jsonOk);
       };
       try {
         r = await extract({ model, apiKey, pageText: t.page, url: `https://example.test/${t.id}`, onEvent });
@@ -80,7 +83,7 @@ for (const model of args.regrade !== undefined ? [] : models) {
         console.log(`ERROR ${e.message}${seen.attempts > 1 ? " (during the retry)" : ""}`);
         rows.push({
           model, run, task: t.id, error: `API error on attempt ${seen.attempts}: ${e.message}`, ok: false, success: false,
-          retried: seen.attempts > 1, validFirst: false, firstErrors: seen.invalid[0] ?? [], misses: [],
+          retried: seen.attempts > 1, jsonFirst: seen.jsonOk[0] ?? false, validFirst: false, firstErrors: seen.invalid[0] ?? [], misses: [],
         });
         continue;
       }
