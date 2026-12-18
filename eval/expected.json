@@ -2,7 +2,7 @@
   "_note": "Only facts the page states unambiguously are graded. A number may be exact or {min,max}. A task succeeds when the final reply is valid AND every listed field matches.",
   "01-streaming-trial": {
     "is_recurring": true, "auto_renews": true, "intro_price": 0, "intro_period_days": 7,
-    "regular_price": 13.99, "billing_interval": "month", "cancellation.method": "online", "cancellation.fee": null
+    "regular_price": 13.99, "billing_interval": "month", "cancellation.method": "online", "cancellation.fee": 0
   },
   "02-gym": {
     "is_recurring": true, "auto_renews": true, "regular_price": 29.99, "billing_interval": "month",

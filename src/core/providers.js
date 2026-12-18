@@ -3,13 +3,16 @@
 // reply live and price it afterwards.
 import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenAI } from "@google/genai";
+import OpenAI from "openai";
 
 // USD per 1M tokens. Check before you publish numbers:
 // Claude: https://platform.claude.com/docs/en/about-claude/pricing
 // Gemini: https://aistudio.google.com/docs/pricing (paid tier, text, Dec 2026)
+// OpenAI: https://developers.openai.com/api/docs/pricing (standard tier, Dec 2026)
 export const MODELS = {
   "claude-haiku-5-5": { provider: "anthropic", label: "Claude Haiku 5.5", inPerM: 0.1, outPerM: 0.5 },
   "gemini-3.8-flash": { provider: "google", label: "Gemini 3.8 Flash", inPerM: 0.75, outPerM: 3.75 },
+  "gpt-5.4-mini": { provider: "openai", label: "GPT-5.4 mini", inPerM: 0.75, outPerM: 4.5 },
 };
 
 export function costUSD(model, usage) {
@@ -73,9 +76,39 @@ async function* streamGoogle({ apiKey, model, system, messages, signal }) {
   };
 }
 
+async function* streamOpenAI({ apiKey, model, system, messages, signal }) {
+  const client = new OpenAI({ apiKey, dangerouslyAllowBrowser: true });
+  const stream = await client.chat.completions.create(
+    {
+      model,
+      stream: true,
+      stream_options: { include_usage: true },
+      reasoning_effort: "low",
+      response_format: { type: "json_object" }, // JSON mode, but no schema: we validate ourselves
+      max_completion_tokens: MAX_TOKENS,
+      messages: [{ role: "system", content: system }, ...messages.map((m) => ({ role: m.role, content: m.text }))],
+    },
+    { signal },
+  );
+  let usage = {};
+  let finish;
+  for await (const chunk of stream) {
+    const t = chunk.choices[0]?.delta?.content;
+    if (t) yield t;
+    finish = chunk.choices[0]?.finish_reason ?? finish;
+    if (chunk.usage) usage = chunk.usage;
+  }
+  return {
+    input: usage.prompt_tokens ?? 0,
+    output: usage.completion_tokens ?? 0, // already includes reasoning tokens
+    truncated: finish === "length",
+  };
+}
+
 export function stream(opts) {
   const p = MODELS[opts.model]?.provider;
   if (p === "anthropic") return streamAnthropic(opts);
   if (p === "google") return streamGoogle(opts);
+  if (p === "openai") return streamOpenAI(opts);
   throw new Error(`Unknown model ${opts.model}`);
 }

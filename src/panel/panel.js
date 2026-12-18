@@ -7,14 +7,15 @@ let controller = null;
 
 // --- settings -------------------------------------------------------------
 for (const [id, m] of Object.entries(MODELS)) $("model").add(new Option(m.label, id));
-chrome.storage.local.get(["keyAnthropic", "keyGoogle", "model"]).then((s) => {
+chrome.storage.local.get(["keyAnthropic", "keyGoogle", "keyOpenAI", "model"]).then((s) => {
   $("key-anthropic").value = s.keyAnthropic ?? "";
   $("key-google").value = s.keyGoogle ?? "";
+  $("key-openai").value = s.keyOpenAI ?? "";
   if (s.model && MODELS[s.model]) $("model").value = s.model;
-  if (!s.keyAnthropic && !s.keyGoogle) $("settings").open = true;
+  if (!s.keyAnthropic && !s.keyGoogle && !s.keyOpenAI) $("settings").open = true;
 });
 $("save").onclick = async () => {
-  await chrome.storage.local.set({ keyAnthropic: $("key-anthropic").value.trim(), keyGoogle: $("key-google").value.trim() });
+  await chrome.storage.local.set({ keyAnthropic: $("key-anthropic").value.trim(), keyGoogle: $("key-google").value.trim(), keyOpenAI: $("key-openai").value.trim() });
   setStatus("Keys saved.");
 };
 $("model").onchange = () => chrome.storage.local.set({ model: $("model").value });
@@ -25,11 +26,12 @@ $("run").onclick = run;
 
 async function run() {
   const model = $("model").value;
-  const keys = await chrome.storage.local.get(["keyAnthropic", "keyGoogle"]);
-  const apiKey = MODELS[model].provider === "anthropic" ? keys.keyAnthropic : keys.keyGoogle;
+  const keys = await chrome.storage.local.get(["keyAnthropic", "keyGoogle", "keyOpenAI"]);
+  const provider = MODELS[model].provider;
+  const apiKey = { anthropic: keys.keyAnthropic, google: keys.keyGoogle, openai: keys.keyOpenAI }[provider];
   if (!apiKey) {
     $("settings").open = true;
-    return setStatus(`Add your ${MODELS[model].provider === "anthropic" ? "Anthropic" : "Google"} API key first.`, true);
+    return setStatus(`Add your ${{ anthropic: "Anthropic", google: "Google", openai: "OpenAI" }[provider]} API key first.`, true);
   }
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

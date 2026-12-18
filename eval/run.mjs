@@ -1,16 +1,18 @@
 // Baseline eval: every task page x every model, same code path as the extension.
-// Usage: npm run eval            (keys from .env: ANTHROPIC_API_KEY, GEMINI_API_KEY)
+// Usage: npm run eval            (keys from .env: ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY)
 //        npm run eval -- --runs 3 --models claude-haiku-5-5
+//        npm run eval -- --regrade   (re-score saved replies after editing expected.json; no API calls)
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { extract } from "../src/core/extract.js";
 import { MODELS } from "../src/core/providers.js";
 
 const args = Object.fromEntries(
-  process.argv.slice(2).join(" ").split("--").filter(Boolean).map((a) => a.trim().split(/\s+/)),
+  process.argv.slice(2).join(" ").split("--").filter(Boolean).map((a) => { const [k, v] = a.trim().split(/\s+/); return [k, v ?? true]; }),
 );
+// Default: every model whose key is set.
 const models = args.models ? args.models.split(",") : Object.keys(MODELS);
 const runs = Number(args.runs ?? 1);
-const KEYS = { anthropic: process.env.ANTHROPIC_API_KEY, google: process.env.GEMINI_API_KEY };
+const KEYS = { anthropic: process.env.ANTHROPIC_API_KEY, google: process.env.GEMINI_API_KEY, openai: process.env.OPENAI_API_KEY };
 
 const dir = new URL("./tasks/", import.meta.url);
 const expected = JSON.parse(readFileSync(new URL("./expected.json", import.meta.url), "utf8"));
@@ -34,8 +36,16 @@ function grade(data, exp) {
   return misses;
 }
 
-const rows = [];
-for (const model of models) {
+let rows = [];
+if (args.regrade !== undefined) {
+  rows = JSON.parse(readFileSync(new URL("./results.json", import.meta.url), "utf8"));
+  for (const r of rows) {
+    if (!r.ok) continue;
+    r.misses = grade(r.data, expected[r.task]);
+    r.success = r.misses.length === 0;
+  }
+}
+for (const model of args.regrade !== undefined ? [] : models) {
   const apiKey = KEYS[MODELS[model].provider];
   if (!apiKey) {
     console.error(`Skipping ${model}: no API key in .env`);
@@ -82,10 +92,12 @@ const median = (xs) => {
   return s.length ? s[Math.floor((s.length - 1) / 2)] : NaN;
 };
 let md = `# TrialTrap: baseline results\n\n`;
-md += `${tasks.length} task pages x ${runs} run(s) per model. Run on ${new Date().toISOString().slice(0, 10)}.\n\n`;
+const nRuns = Math.max(...rows.map((r) => r.run));
+md += `${tasks.length} task pages x ${nRuns} run(s) per model. Generated ${new Date().toISOString().slice(0, 10)}.\n\n`;
 md += `| Model | Success | Valid JSON (1st try) | Passed all checks (1st try) | Valid after 1 retry | Median latency | Median first token | Avg cost / page | Total cost |\n`;
 md += `|---|---|---|---|---|---|---|---|---|\n`;
-for (const model of models) {
+const tableModels = [...new Set(rows.map((r) => r.model))];
+for (const model of tableModels) {
   const rs = rows.filter((r) => r.model === model);
   if (!rs.length) continue;
   const n = rs.length;
@@ -101,6 +113,7 @@ for (const r of rows.filter((r) => !r.success || r.retried)) {
     .filter(Boolean).join(" / ").replace(/\|/g, "\\|");
   md += `| ${MODELS[r.model].label} | ${r.task} | ${r.run} | ${what} |\n`;
 }
+if (!rows.some((r) => !r.success || r.retried)) md += `| - | - | - | None: every reply was right and valid on the first try |\n`;
 writeFileSync(new URL("./results.md", import.meta.url), md);
 writeFileSync(new URL("./results.json", import.meta.url), JSON.stringify(rows, null, 2));
 console.log("\n" + md);
