@@ -216,7 +216,7 @@ const SCENES = {
         `<td>$${d.cost.toFixed(4)}${d.cost === Math.min(...data.map((x) => x.cost)) ? '<span class="win">cheapest</span>' : ""}<div class="bar" data-w="${(d.cost / maxCost) * 100}"></div></td>`;
       rows.append(tr);
     });
-    $("#resnote").textContent = "Costs are estimates: tokens reported by the API x list prices. Haiku ran a day after GPT, on the same code, tasks and answer key.";
+    $("#resnote").textContent = "Costs are estimates: tokens reported by the API x list prices. GPT ran a day earlier; its saved replies were regraded against the final checks and answer key.";
     at(b[0] + 0.3, () => show("#thead"));
     $$("#rows tr").forEach((r, i) => at(b[0] + 1.0 + i * 0.5, () => show(r)));
     at(b[1] + 0.2, () => $$(".pct").forEach((p) => count(p, Number(p.dataset.v), 1.4, (n) => Math.round(n) + "%")));
