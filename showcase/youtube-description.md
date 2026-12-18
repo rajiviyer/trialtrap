@@ -5,7 +5,7 @@
 **Description:**
 
 Free trials that quietly turn into charges. Gyms you can only cancel by certified mail. "Cancel anytime" with a 12-month contract.
-TrialTrap is a Chrome extension that reads any signup or checkout page and tells you, in seconds, what it really costs and how hard it is to cancel. Every red flag quotes the page word for word.
+TrialTrap is a Chrome extension that reads any signup or checkout page and tells you, in seconds, what it really costs and how hard it is to cancel. Every red flag quotes the page, and every quote is checked against it.
 
 Source code and results table: https://github.com/rajiviyer/trialtrap
 
