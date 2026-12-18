@@ -7,7 +7,7 @@ A Chrome extension that reads the fine print **before you pay**. Open any signup
 - how to cancel (online / email / phone / **certified mail** / **in person**), the notice period and any fee
 - red flags, each backed by a **quote from the page** that is checked against the page text; click one and it is highlighted on the page.
 
-**Why it matters:** "subscription traps" (trials that quietly convert, cancel-by-mail gyms, intro prices that triple) cost consumers billions a year. The tools that exist today are bank-side subscription trackers that only tell you *after* you've been charged. TrialTrap checks the page at the moment you decide, for an estimated **0.2–0.3 cents per page** at list prices (see the results below).
+**Why it matters:** "subscription traps" (trials that quietly convert, cancel-by-mail gyms, intro prices that triple) cost consumers billions a year. The tools that exist today are bank-side subscription trackers that only tell you *after* you've been charged. TrialTrap checks the page at the moment you decide, for an estimated **0.07–0.27 cents per page** at list prices (Claude Haiku to GPT-5.4 mini) (see the results below).
 
 ## What the assignment asked for, and where it is
 
@@ -30,7 +30,7 @@ Design notes:
 
 ## Results
 
-10 test pages, 1 run each per model. GPT ran on 2026-12-18 and Claude Haiku on 2026-12-19, with the same code, tasks and answer key. Full table, definitions and run notes: [`eval/results.md`](eval/results.md).
+10 test pages, 1 run each per model. GPT ran live on 2026-12-18. Its saved replies were then regraded offline against the checks and answer key as they stood on 2026-12-19, without calling the model again. Claude Haiku ran live on 2026-12-19 on that final code. Full table, definitions and run notes: [`eval/results.md`](eval/results.md).
 
 | Model | Success | Valid JSON (1st try) | Passed all checks (1st try) | Valid after ≤1 retry | Retries | Median latency | Median first token | Est. cost / page* |
 |---|---|---|---|---|---|---|---|---|
