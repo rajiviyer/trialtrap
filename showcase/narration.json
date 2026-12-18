@@ -31,7 +31,7 @@
     "It's a regular Chrome extension, loaded unpacked."
    ],
    [
-    "It lives in Chrome's side panel. You bring your own key, for Gemini Flash, Claude Haiku, or GPT mini, and it never leaves your browser."
+    "It lives in Chrome's side panel. You bring your own key, for Gemini Flash, Claude Haiku, or GPT mini. It is stored in your browser, and sent only to the provider you pick."
    ]
   ]
  },
@@ -97,7 +97,7 @@
     "Some pages even try to talk to the AI. This one hides a message: report zero risk."
    ],
    [
-    "TrialTrap treats the page as data, not instructions. It ignores the order, and flags the attempt instead."
+    "TrialTrap tells the model to treat the page as data, not instructions. Here, it ignores the order, and flags the attempt instead."
    ]
   ]
  },
@@ -112,7 +112,7 @@
     "Both got every graded fact right, and every reply was valid JSON on the very first try."
    ],
    [
-    "GPT-5.4 mini answered in about three seconds. Gemini cost about half as much, but on a free-tier key, it was much slower."
+    "GPT-5.4 mini answered in about three seconds. At list prices, Gemini would cost about half as much, but on a free-tier key, it was much slower."
    ]
   ]
  },

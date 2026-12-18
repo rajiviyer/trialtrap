@@ -19,12 +19,12 @@ Chapters
 0:00 The problem
 0:12 Meet TrialTrap
 0:17 Setup: bring your own key
-0:32 Live demo: a gym signup
-1:11 Schema validation and retry
-1:29 Retry, proven live
-1:55 Prompt injection
-2:11 Results: 2 models, 10 pages
-2:35 Recap
+0:33 Live demo: a gym signup
+1:12 Schema validation and retry
+1:30 Retry, proven live
+1:56 Prompt injection
+2:15 Results: 2 models, 10 pages
+2:40 Recap
 
 The demo pages and brands (IronPulse, StreamNest, CoreLoop) are fictional. The model replies in the video are real; the long wait for Gemini (free-tier key) is fast-forwarded, the stream is shown in slow motion, and in the retry demo the first reply is deliberately tampered with, as labeled on screen.
 

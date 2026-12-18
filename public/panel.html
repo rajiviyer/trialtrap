@@ -30,6 +30,7 @@
       <p id="summary"></p>
     </div>
     <dl id="facts" class="facts"></dl>
+    <p class="hint caution">These figures are the model's reading of this page. Check them against the terms before you pay. Terms on linked pages or in collapsed sections are not seen.</p>
     <h2>Red flags <span class="hint">(click one to find it on the page)</span></h2>
     <ul id="flags"></ul>
   </section>
@@ -42,7 +43,8 @@
     <label>Google AI Studio API key <input id="key-google" type="password" autocomplete="off" /></label>
     <label>OpenAI API key <input id="key-openai" type="password" autocomplete="off" /></label>
     <button id="save">Save</button>
-    <p class="hint">Keys stay in this browser's extension storage and go only to the model's own API. You need a key only for the model you pick.</p>
+    <p class="hint">Keys are stored unencrypted in this browser's extension storage, and are sent only to the API of the model you pick. Use a key with a low spending limit. You need a key only for the model you pick.</p>
+    <p class="hint"><b>What is sent:</b> when you click <i>Check this page</i>, the page's visible text (up to 60,000 characters) and its address, without the query string, go to the model's provider. Don't use it on pages showing personal or payment details.</p>
   </details>
 
   <script src="panel.js"></script>

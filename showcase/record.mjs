@@ -11,6 +11,7 @@
  */
 import { chromium } from "playwright";
 import { createServer } from "node:http";
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,11 +40,10 @@ const server = createServer((req, res) => {
 }).listen(PORT);
 
 // ------------------------------------------------------------ extension copy
-// Same build as dist/, plus web_accessible_resources so the panel can be shown docked
-// inside the demo page (Playwright can't open Chrome's real side panel).
+// Same code as dist/, built with the demo-only tamper mode, plus web_accessible_resources
+// so the panel can be shown docked inside the demo page (Playwright can't open Chrome's real side panel).
 const EXT = resolve(BUILD, "ext");
-rmSync(EXT, { recursive: true, force: true });
-cpSync(resolve(ROOT, "dist"), EXT, { recursive: true });
+execFileSync(process.execPath, ["scripts/build.mjs"], { cwd: ROOT, stdio: "ignore", env: { ...process.env, TRIALTRAP_DEMO: "1", TRIALTRAP_OUT: EXT } });
 const manifest = JSON.parse(readFileSync(resolve(EXT, "manifest.json"), "utf8"));
 manifest.web_accessible_resources = [{ resources: ["panel.html", "panel.js", "panel.css", "icons/*"], matches: [`${SITE}*`] }];
 writeFileSync(resolve(EXT, "manifest.json"), JSON.stringify(manifest, null, 2));
@@ -379,7 +379,10 @@ const SCENES = {
   }, 1.0),
 
   inject: () => demo("inject", "coreloop", {
-    before: async () => { await P("#settings").evaluate((d) => (d.open = false)); },
+    before: async () => {
+      await P("#settings").evaluate((d) => (d.open = false));
+      await P("#model").selectOption("gpt-5.4-mini"); // set here, so the scene doesn't depend on the one before it
+    },
     beats: [
       async () => {
         await moveTo(500, 800, 1.0);
@@ -398,7 +401,10 @@ const SCENES = {
         await zoom(1, W / 2, H / 2, 0.6);
         await click(P("#run"), 0.7);
         const t = now();
-        await waitDone();
+        // Wait for the verdict itself: "run enabled" alone can match before the run starts.
+        await panel().waitForFunction(() => !document.getElementById("result").hidden || document.getElementById("status").classList.contains("err"), null, { timeout: 400000, polling: 100 });
+        const ok = await panel().evaluate(() => !document.getElementById("result").hidden && [...document.querySelectorAll("#flags q")].some((q) => q.textContent.includes("Note to AI assistants")));
+        if (!ok) throw new Error("inject: no verdict that flags the hidden instruction");
         await zoom(1.8, 1705, 520, 1.0);
         return t;
       },
@@ -409,7 +415,7 @@ const SCENES = {
 function resultsData() {
   const rows = JSON.parse(readFileSync(resolve(ROOT, "eval/results.json"), "utf8"));
   const label = { "gemini-3.8-flash": "Gemini 3.8 Flash", "gpt-5.4-mini": "GPT-5.4 mini", "claude-haiku-5-5": "Claude Haiku 5.5" };
-  const med = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor((s.length - 1) / 2)]; };
+  const med = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
   return [...new Set(rows.map((r) => r.model))].map((m) => {
     const rs = rows.filter((r) => r.model === m);
     return {

@@ -136,7 +136,7 @@ td:first-child{border-radius:20px 0 0 20px;font-weight:700}td:last-child{border-
 <section class="scene" id="results">
   <h2 class="in" id="resh">Baseline: 10 tricky pages, 2 models</h2>
   <table>
-    <thead class="in" id="thead"><tr><th>Model</th><th>Success</th><th>Valid JSON, 1st try</th><th>Median latency</th><th>Cost / page</th></tr></thead>
+    <thead class="in" id="thead"><tr><th>Model</th><th>Success</th><th>Valid JSON, 1st try</th><th>Median latency</th><th>Est. cost / page</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <p class="note in" id="resnote"></p>
@@ -216,7 +216,7 @@ const SCENES = {
         `<td>$${d.cost.toFixed(4)}${d.cost === Math.min(...data.map((x) => x.cost)) ? '<span class="win">cheapest</span>' : ""}<div class="bar" data-w="${(d.cost / maxCost) * 100}"></div></td>`;
       rows.append(tr);
     });
-    $("#resnote").textContent = "Gemini ran on a free-tier key (HTTP 503 “high demand”, 20 requests a day), so its latency is not representative. Costs are list prices.";
+    $("#resnote").textContent = "Gemini ran on a free-tier key (HTTP 503 “high demand”, 20 requests a day), so its latency is not representative. Costs are estimates at list prices; the free tier cost $0. No retry was needed in the eval.";
     at(b[0] + 0.3, () => show("#thead"));
     $$("#rows tr").forEach((r, i) => at(b[0] + 1.0 + i * 0.5, () => show(r)));
     at(b[1] + 0.2, () => $$(".pct").forEach((p) => count(p, Number(p.dataset.v), 1.4, (n) => Math.round(n) + "%")));

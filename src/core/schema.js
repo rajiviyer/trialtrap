@@ -40,7 +40,10 @@ export const Verdict = z
 export const VERDICT_JSON_SCHEMA = z.toJSONSchema(Verdict);
 
 // Schema checks catch shape errors. These checks catch a model that is
-// confidently wrong: quotes not on the page, or numbers that don't add up.
+// confidently wrong: quotes not on the page, or numbers that can't add up.
+// Quote matching is a substring match that ignores case, curly quotes and
+// whitespace. It proves the quote is on the page, not that the model's
+// reading of it is right.
 export function groundingErrors(v, pageText) {
   const norm = (s) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
   const page = norm(pageText);
@@ -52,5 +55,12 @@ export function groundingErrors(v, pageText) {
   });
   if (v.auto_renews && !v.is_recurring) errors.push("auto_renews is true but is_recurring is false");
   if (v.billing_interval === "one_time" && v.auto_renews) errors.push("billing_interval is one_time but auto_renews is true");
+  // With no intro offer, a plan that renews automatically costs at least a full year of its regular price.
+  const perYear = { week: 52, month: 12, year: 1 }[v.billing_interval];
+  if (v.auto_renews && v.intro_period_days === 0 && perYear && v.regular_price !== null && v.first_year_cost !== null) {
+    const min = v.regular_price * perYear;
+    if (v.first_year_cost < min - 0.01)
+      errors.push(`first_year_cost ${v.first_year_cost} is below ${perYear} x regular_price (${min.toFixed(2)}) for a plan with no intro offer`);
+  }
   return errors;
 }

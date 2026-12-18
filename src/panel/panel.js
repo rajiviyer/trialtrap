@@ -57,25 +57,16 @@ async function run() {
   $("stop").hidden = false;
   controller = new AbortController();
 
-  // Demo mode (off by default; the showcase recorder turns it on for one run):
-  // the first reply is replaced by one with a made-up quote, so the video can
-  // show validation catching it and the real retry fixing it.
-  const { demoTamper } = await chrome.storage.local.get("demoTamper");
-  if (demoTamper) await chrome.storage.local.remove("demoTamper");
-  let calls = 0;
-  const streamFn = async function* (opts) {
-    if (!demoTamper) return yield* stream(opts);
-    if (calls++ === 0) return yield* tampered();
-    await new Promise((r) => setTimeout(r, 4000)); // demo only: let viewers read the error
-    return yield* stream(opts);
-  };
+  // Demo mode exists only in the showcase build (TRIALTRAP_DEMO=1); __DEMO__ is false
+  // in the normal build, so esbuild drops this branch and demoStream() from dist/.
+  const streamFn = __DEMO__ ? await demoStream() : stream;
 
   try {
     const r = await extract({
       model,
       apiKey,
       pageText,
-      url: tab.url,
+      url: pageAddress(tab.url),
       signal: controller.signal,
       streamFn,
       onEvent: (e) => {
@@ -97,7 +88,11 @@ async function run() {
     if (!r.ok) {
       return setStatus(`Still invalid after a retry: ${r.attempts.at(-1).errors.join("; ")}`, true);
     }
-    setStatus(r.attempts.length > 1 ? "Fixed on retry. The reply now passes every check." : "Done. The reply passed schema and quote checks.");
+    setStatus(
+      (r.attempts.length > 1 ? "Fixed on retry. The reply now passes every check." : "Done. The reply passed schema and quote checks.") +
+        (trimmed ? ` Warning: this page is long, and only its first ${MAX_CHARS.toLocaleString()} characters were read.` : ""),
+      trimmed,
+    );
     $("liveWrap").open = r.attempts.length > 1; // keep the evidence visible when a retry happened
     render(r.data, tab.id);
   } catch (e) {
@@ -106,6 +101,30 @@ async function run() {
     $("run").disabled = false;
     $("stop").hidden = true;
   }
+}
+
+// Only the origin and path go to the model: query strings and fragments can hold personal data.
+function pageAddress(url) {
+  try {
+    const u = new URL(url);
+    return u.origin + u.pathname;
+  } catch {
+    return "";
+  }
+}
+
+// The recorder turns this on for one run: the first reply is replaced by one with a
+// made-up quote, so the video can show validation catching it and the real retry fixing it.
+async function demoStream() {
+  const { demoTamper } = await chrome.storage.local.get("demoTamper");
+  if (!demoTamper) return stream;
+  await chrome.storage.local.remove("demoTamper");
+  let calls = 0;
+  return async function* (opts) {
+    if (calls++ === 0) return yield* tampered();
+    await new Promise((r) => setTimeout(r, 4000)); // let viewers read the error
+    return yield* stream(opts);
+  };
 }
 
 async function* tampered() {
@@ -138,11 +157,11 @@ function render(v, tabId) {
   const per = v.billing_interval === "one_time" || v.billing_interval === "unknown" ? "" : ` / ${v.billing_interval}`;
   const c = v.cancellation;
   const facts = [
-    ["Intro offer", v.intro_period_days ? `${money(v.intro_price)}${per} for ${v.intro_period_days} days` : "none"],
+    ["Intro offer", !v.intro_period_days ? "none" : `${v.intro_price === 0 ? "free" : `${money(v.intro_price)}${per}`} for ${days(v.intro_period_days)}`],
     ["Then", v.regular_price === null ? "not stated" : `${money(v.regular_price)}${per}`],
     ["Renews automatically", v.auto_renews ? "yes" : "no"],
     ["First-year cost", money(v.first_year_cost)],
-    ["Cancel by", c.method.replace("_", " ") + (c.notice_days ? `, ${c.notice_days} days before renewal` : "")],
+    ["Cancel by", c.method.replace("_", " ") + (c.notice_days ? `, ${days(c.notice_days)} before renewal` : "")],
     ["Cancellation fee", c.fee === null ? "none stated" : money(c.fee)],
   ];
   $("facts").replaceChildren(...facts.flatMap(([k, val]) => [el("dt", k), el("dd", val)]));
@@ -154,22 +173,25 @@ function render(v, tabId) {
           li.className = f.severity;
           li.append(el("q", f.quote));
           li.title = "Find on page";
-          li.onclick = () =>
-            chrome.scripting.executeScript({
+          li.onclick = async () => {
+            const [{ result: found } = {}] = await chrome.scripting.executeScript({
               target: { tabId },
               args: [f.quote],
               func: (q) => {
                 // Find the sentence, scroll to it, and paint a yellow highlight over it.
-                document.querySelectorAll(".trialtrap-hl").forEach((e) => e.remove());
+                const HL = "data-trialtrap-highlight-7f3a"; // our own attribute, so we never remove the site's elements
+                document.querySelectorAll(`[${HL}]`).forEach((e) => e.remove());
                 const sel = window.getSelection();
                 sel.removeAllRanges();
-                if (!window.find(q.slice(0, 120), false, false, true)) return false;
+                // Try the whole quote first; long quotes split across elements may only match a prefix.
+                const tries = [q, q.slice(0, 120), q.slice(0, 60)].filter((t, i, a) => t.length >= 8 && a.indexOf(t) === i);
+                if (!tries.some((t) => (sel.removeAllRanges(), window.find(t, false, false, true)))) return false;
                 const range = sel.getRangeAt(0);
                 range.startContainer.parentElement?.scrollIntoView({ block: "center", behavior: "smooth" });
                 setTimeout(() => {
                   for (const b of range.getClientRects()) {
                     const d = document.createElement("div");
-                    d.className = "trialtrap-hl";
+                    d.setAttribute(HL, "");
                     Object.assign(d.style, {
                       position: "absolute", left: `${b.left + scrollX - 2}px`, top: `${b.top + scrollY - 1}px`,
                       width: `${b.width + 4}px`, height: `${b.height + 2}px`, background: "rgba(255, 196, 0, .45)",
@@ -181,7 +203,9 @@ function render(v, tabId) {
                 }, 400);
                 return true;
               },
-            });
+            }).catch(() => [{ result: false }]);
+            if (!found) setStatus("Couldn't find that sentence on the page. It may be split across elements, or the page has changed.", true);
+          };
           return li;
         })
       : [el("li", "None found.")]),
@@ -189,6 +213,9 @@ function render(v, tabId) {
   $("result").hidden = false;
 }
 
+function days(n) {
+  return n === 1 ? "1 day" : `${n} days`;
+}
 function el(tag, text) {
   const e = document.createElement(tag);
   e.textContent = text;

@@ -30,3 +30,4 @@ summary { cursor: pointer; color: var(--muted); font-size: 12px; margin: 8px 0 4
 #flags q { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 #settings label { display: block; margin: 6px 0; font-size: 12px; }
 #settings input { width: 100%; margin-top: 2px; }
+.caution { margin: 6px 0 10px; }
