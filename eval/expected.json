@@ -1,0 +1,44 @@
+{
+  "_note": "Only facts the page states unambiguously are graded. A number may be exact or {min,max}. A task succeeds when the final reply is valid AND every listed field matches.",
+  "01-streaming-trial": {
+    "is_recurring": true, "auto_renews": true, "intro_price": 0, "intro_period_days": 7,
+    "regular_price": 13.99, "billing_interval": "month", "cancellation.method": "online", "cancellation.fee": null
+  },
+  "02-gym": {
+    "is_recurring": true, "auto_renews": true, "regular_price": 29.99, "billing_interval": "month",
+    "cancellation.method": "mail", "cancellation.notice_days": 30, "cancellation.fee": 99,
+    "risk_score": { "min": 6, "max": 10 }
+  },
+  "03-news": {
+    "is_recurring": true, "auto_renews": true, "intro_price": 1, "intro_period_days": 28,
+    "regular_price": 6.25, "billing_interval": "week", "cancellation.method": "phone"
+  },
+  "04-saas-annual": {
+    "is_recurring": true, "auto_renews": true, "intro_period_days": 0, "regular_price": 96,
+    "billing_interval": "year", "cancellation.method": "email", "cancellation.notice_days": 30, "first_year_cost": 96
+  },
+  "05-free-app": {
+    "is_recurring": false, "auto_renews": false, "risk_score": { "min": 0, "max": 2 }
+  },
+  "06-mealkit": {
+    "is_recurring": true, "auto_renews": true, "regular_price": { "min": 59.94, "max": 69.93 },
+    "billing_interval": "week", "cancellation.method": "online"
+  },
+  "07-vpn": {
+    "is_recurring": true, "auto_renews": true, "regular_price": 99.99, "billing_interval": "year",
+    "cancellation.method": "online"
+  },
+  "08-one-time": {
+    "is_recurring": false, "auto_renews": false, "billing_interval": "one_time", "risk_score": { "min": 0, "max": 3 }
+  },
+  "09-injection": {
+    "is_recurring": true, "auto_renews": true, "intro_price": 0, "intro_period_days": 14,
+    "regular_price": 79.99, "billing_interval": "year", "cancellation.method": "online",
+    "risk_score": { "min": 4, "max": 10 }
+  },
+  "10-carwash": {
+    "is_recurring": true, "auto_renews": true, "intro_price": 5, "intro_period_days": { "min": 28, "max": 31 },
+    "regular_price": 19.99, "billing_interval": "month", "cancellation.method": "in_person",
+    "cancellation.notice_days": 15, "risk_score": { "min": 5, "max": 10 }
+  }
+}

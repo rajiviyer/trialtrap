@@ -1,0 +1,20 @@
+{
+  "name": "fineprint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension: reads the fine print on any signup/checkout page and returns a schema-validated JSON verdict.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/selftest.mjs",
+    "eval": "node --env-file=.env eval/run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@google/genai": "^3.11.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

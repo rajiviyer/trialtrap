@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fine Print</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header>
+    <h1>Fine Print</h1>
+    <p class="sub">What this page really costs, and how hard it is to cancel.</p>
+  </header>
+
+  <section class="controls">
+    <select id="model"></select>
+    <button id="run">Check this page</button>
+    <button id="stop" hidden>Stop</button>
+  </section>
+
+  <p id="status" class="status"></p>
+
+  <details id="liveWrap" open>
+    <summary>Model reply (streaming)</summary>
+    <pre id="live"></pre>
+  </details>
+
+  <section id="result" hidden>
+    <div class="score-row">
+      <div id="score" class="score"></div>
+      <p id="summary"></p>
+    </div>
+    <dl id="facts" class="facts"></dl>
+    <h2>Red flags <span class="hint">(click one to find it on the page)</span></h2>
+    <ul id="flags"></ul>
+  </section>
+
+  <p id="metrics" class="metrics"></p>
+
+  <details id="settings">
+    <summary>API keys</summary>
+    <label>Anthropic API key <input id="key-anthropic" type="password" autocomplete="off" /></label>
+    <label>Google AI Studio API key <input id="key-google" type="password" autocomplete="off" /></label>
+    <button id="save">Save</button>
+    <p class="hint">Keys stay in this browser's extension storage and go only to the model's own API.</p>
+  </details>
+
+  <script src="panel.js"></script>
+</body>
+</html>

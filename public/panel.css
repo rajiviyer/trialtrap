@@ -1,0 +1,31 @@
+:root { --ok: #1a7f37; --warn: #b26b00; --bad: #c62828; --muted: #667; --line: #e3e3e8; }
+* { box-sizing: border-box; }
+body { font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 14px; color: #1d1d22; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 14px; margin: 16px 0 6px; }
+.sub, .hint, .metrics, .status { color: var(--muted); font-size: 12px; }
+.sub { margin: 2px 0 12px; }
+.controls { display: flex; gap: 6px; }
+select, button, input { font: inherit; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); }
+select { flex: 1; }
+button { background: #1d1d22; color: #fff; border: 0; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+#stop { background: var(--bad); }
+.status.err { color: var(--bad); }
+pre#live { background: #f6f6f8; padding: 8px; border-radius: 6px; max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 11px; }
+summary { cursor: pointer; color: var(--muted); font-size: 12px; margin: 8px 0 4px; }
+.score-row { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.score { min-width: 64px; height: 64px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-size: 26px; font-weight: 700; }
+.score small { display: block; font-size: 10px; font-weight: 500; margin-top: -6px; }
+#summary { margin: 0; font-weight: 500; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 500; }
+#flags { list-style: none; padding: 0; margin: 0; }
+#flags li { border-left: 4px solid var(--line); padding: 6px 8px; margin-bottom: 6px; background: #fafafb; cursor: pointer; border-radius: 0 6px 6px 0; }
+#flags li.high { border-color: var(--bad); }
+#flags li.medium { border-color: var(--warn); }
+#flags li.low { border-color: var(--ok); }
+#flags q { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+#settings label { display: block; margin: 6px 0; font-size: 12px; }
+#settings input { width: 100%; margin-top: 2px; }

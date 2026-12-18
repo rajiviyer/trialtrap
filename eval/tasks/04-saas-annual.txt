@@ -1,0 +1,14 @@
+TaskForge Pro — Checkout
+
+Plan: Pro (annual)
+$96.00 billed yearly ($8/month equivalent)
+
+Order summary
+Pro plan, 1 seat ........ $96.00
+Total due today ......... $96.00
+
+By completing your purchase you agree that your subscription will automatically renew each year at the then-current price.
+To avoid renewal, you must email billing@taskforge.example at least 30 days before your renewal date.
+All payments are non-refundable, including for unused time on your plan.
+
+[ Pay $96.00 ]

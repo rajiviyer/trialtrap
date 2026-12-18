@@ -1,0 +1,10 @@
+Quillnote — Download
+
+Quillnote is a free, open-source note-taking app for Windows, macOS and Linux.
+No account. No subscription. No ads. Your notes stay on your computer as plain Markdown files.
+
+Download for Windows (64-bit)
+Download for macOS (Apple silicon)
+Download for Linux (AppImage)
+
+Licensed under the MIT License. Source code is on our public repository.
